@@ -7,7 +7,7 @@ window.BecaMaxConsent = {
   DEFAULTS: { necesarias: true, analisis: false, marketing: false },
   // Versión de la política de cookies (AAAA-MM). Al cambiarla, el banner
   // vuelve a salir: un consentimiento solo vale para la política que se vio.
-  VERSION: '2026-09',
+  VERSION: '2026-12',
   // La AEPD recomienda no dar por bueno un consentimiento de más de 24 meses.
   MESES_VALIDEZ: 24,
 

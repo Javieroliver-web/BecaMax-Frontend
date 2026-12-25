@@ -54,7 +54,7 @@ test('se pueden descargar los datos propios desde Configuración (arts. 15 y 20 
 // ── js/cookies.js en un navegador mínimo de mentira ─────────────────────────
 
 // Un consentimiento vigente: versión actual de la política y fecha de hoy.
-const vigente = (prefs) => ({ ...prefs, version: '2026-09', fecha: new Date().toISOString(), id: 'id-del-navegador' });
+const vigente = (prefs) => ({ ...prefs, version: '2026-12', fecha: new Date().toISOString(), id: 'id-del-navegador' });
 
 function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
   const almacen = new Map(consentimientoGuardado ? [['becamax_cookies_consent', JSON.stringify(consentimientoGuardado)]] : []);
@@ -148,10 +148,10 @@ test('cada elección se registra en el servidor sin IP ni usuario', () => {
   assert.strictEqual(url, 'https://backend.example/api/consentimiento');
   assert.strictEqual(init.headers['x-becamax-client'], '1');
   assert.deepStrictEqual(JSON.parse(init.body), {
-    consent_id: 'uuid-nuevo', analisis: true, marketing: false, accion: 'personalizar', version_politica: '2026-09',
+    consent_id: 'uuid-nuevo', analisis: true, marketing: false, accion: 'personalizar', version_politica: '2026-12',
   });
   const guardado = JSON.parse(almacen.get('becamax_cookies_consent'));
-  assert.strictEqual(guardado.version, '2026-09');
+  assert.strictEqual(guardado.version, '2026-12');
   assert.ok(guardado.fecha);
 });
 

@@ -18,6 +18,11 @@ const CONFIG = {
     return this.BASE_URL + '/api';
   },
 
+  // El boletín semanal necesita un dominio propio verificado en Resend
+  // (BOLETIN_FROM en Backend-BecaMax). Hasta entonces la portada no lo ofrece:
+  // el formulario respondería «todavía no está disponible».
+  BOLETIN_ACTIVO: false,
+
   // Sitekey pública de hCaptcha (sustituye a Cloudflare Turnstile). No es
   // secreta -- se sirve tal cual en el HTML -- pero hay que registrar aquí
   // la real desde el dashboard de hCaptcha antes de desplegar.

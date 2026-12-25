@@ -391,7 +391,7 @@ function abrirModalAlerta() {
 
   const modal = document.getElementById('modalAlerta');
   modal.querySelector('.modal-title').textContent    = 'Guardar alerta';
-  modal.querySelector('.modal-subtitle').textContent = 'Te avisaremos por email cuando haya becas nuevas que encajen con estos filtros.';
+  modal.querySelector('.modal-subtitle').textContent = 'En tu panel verás siempre las becas abiertas que encajan con estos filtros.';
   document.getElementById('alertaFiltrosResumen').innerHTML =
     partes.length ? partes.join(' · ') : 'Sin filtros (todas las becas)';
   document.getElementById('alertaNombre').parentElement.style.display = '';

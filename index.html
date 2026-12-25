@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="ICDYkv0vRg8ujEeIGRom4pSsZSv7VENcVtLk3HXl0oU" />
   <title>Buscador de Becas en Andalucía y España · BecaMax</title>
-  <meta name="description" content="Encuentra becas y ayudas al estudio en Andalucía y España. Filtra por tipo, región e importe, y recibe una alerta por email en cuanto se publique una beca para ti.">
+  <meta name="description" content="Encuentra becas y ayudas al estudio en Andalucía y España. Filtra por tipo, región e importe, guarda tus búsquedas y mira cuánto queda para cada plazo.">
   <link rel="canonical" href="https://becamax.vercel.app/">
   <script type="application/ld+json">
   {
@@ -14,7 +14,7 @@
     "name": "BecaMax",
     "url": "https://becamax.vercel.app/",
     "logo": "https://becamax.vercel.app/img/logo.png",
-    "description": "Buscador de becas y ayudas al estudio en Andalucía y España, con alertas personalizadas por email."
+    "description": "Buscador de becas y ayudas al estudio en Andalucía y España, con búsquedas guardadas y plazos a la vista."
   }
   </script>
   <script type="application/ld+json">
@@ -28,18 +28,18 @@
   </script>
   <!-- OpenGraph -->
   <meta property="og:title" content="BecaMax – Tu gestor de becas">
-  <meta property="og:description" content="Filtra, guarda alertas y recibe por email las becas que encajan contigo. 100% gratis.">
+  <meta property="og:description" content="Filtra, guarda tus búsquedas y encuentra las becas que encajan contigo. 100% gratis.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://becamax.vercel.app">
   <meta property="og:image" content="https://becamax.vercel.app/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BecaMax: encuentra las becas que encajan contigo y recibe alertas por email">
+  <meta property="og:image:alt" content="BecaMax: encuentra las becas que encajan contigo y guarda tus búsquedas">
   <meta property="og:locale" content="es_ES">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BecaMax – Tu gestor de becas">
-  <meta name="twitter:description" content="Filtra, guarda alertas y recibe por email las becas que encajan contigo.">
+  <meta name="twitter:description" content="Filtra, guarda tus búsquedas y encuentra las becas que encajan contigo.">
   <meta name="twitter:image" content="https://becamax.vercel.app/img/og-image.png">
   <link rel="icon" type="image/png" href="img/logo.png">
   <script src="/js/enlace-recuperacion.js"></script>
@@ -89,7 +89,7 @@
 <section class="hero">
   <div class="dev-banner">Versión beta</div>
   <h1 class="hero-title">No te pierdas ninguna beca</h1>
-  <p class="hero-subtitle" style="max-width:600px;margin:0 auto;">Filtra las becas disponibles en Andalucía, guarda tus búsquedas y recibe alertas por email antes de que acabe el plazo.</p>
+  <p class="hero-subtitle" style="max-width:600px;margin:0 auto;">Filtra las becas disponibles en Andalucía, guarda tus búsquedas y mira cuánto queda para que acabe cada plazo.</p>
   <div class="search-bar" role="search">
     <span class="search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
     <input type="search" id="searchInput" placeholder="Busca por nombre, entidad o etiqueta…" autocomplete="off" aria-label="Buscar becas" maxlength="100">
@@ -115,7 +115,7 @@
 <section class="features" id="featuresSection" style="max-width:var(--max-width);margin:120px auto;padding:0 24px;">
   <div style="text-align:center;margin-bottom:80px;">
     <h2 class="font-heading" style="font-size:clamp(2rem, 5vw, 3.5rem);margin-bottom:24px;color:var(--text-primary);letter-spacing:-1.5px;font-weight:800;">Potencia tu futuro.</h2>
-    <p style="color:var(--text-secondary);font-size:1.25rem;max-width:650px;margin:0 auto;line-height:1.7;">La plataforma de búsqueda de becas más avanzada. Diseñada para ser rápida, inteligente e increíblemente fácil de usar.</p>
+    <p style="color:var(--text-secondary);font-size:1.25rem;max-width:650px;margin:0 auto;line-height:1.7;">Un buscador de becas rápido y fácil de usar, hecho para estudiantes de Andalucía.</p>
   </div>
   
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px;">
@@ -123,24 +123,24 @@
       <div style="background:rgba(99,91,255,0.1);color:var(--primary);width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:32px;">
         <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h14l-5 7v5l-4 2v-7L2 3z"/></svg>
       </div>
-      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">Filtrado en tiempo real</h3>
-      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Procesamos miles de convocatorias y cruzamos los datos con tu perfil en milisegundos gracias a nuestra API.</p>
+      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">Convocatorias oficiales</h3>
+      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Reunimos becas para Andalucía y toda España, y cada día añadimos las nuevas de la Base de Datos Nacional de Subvenciones (BDNS), con el enlace a su web oficial.</p>
     </div>
     
     <div style="background:var(--bg-secondary);padding:48px;border-radius:24px;box-shadow:var(--shadow-card);transition:transform 0.3s ease;" onmouseover="this.style.transform='translateY(-10px)';this.style.boxShadow='var(--shadow-hover)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-card)'">
       <div style="background:rgba(245,158,11,0.1);color:var(--warning);width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:32px;">
         <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-1.1 0-2-.9-2-2h4c0 1.1-.9 2-2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V1.5C10.5 1.22 10.28 1 10 1s-.5.22-.5.5v.18C6.64 2.36 5 4.92 5 8v5l-2 2v1h14v-1l-2-2z"/></svg>
       </div>
-      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">Alertas automáticas</h3>
-      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Recibe notificaciones críticas directo a tu email antes de que expiren los plazos. Mantente siempre un paso por delante.</p>
+      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">Búsquedas guardadas</h3>
+      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Guarda tus filtros como alerta y encuentra en tu panel, ya filtradas, las becas abiertas que encajan contigo.</p>
     </div>
     
     <div style="background:var(--bg-secondary);padding:48px;border-radius:24px;box-shadow:var(--shadow-card);transition:transform 0.3s ease;" onmouseover="this.style.transform='translateY(-10px)';this.style.boxShadow='var(--shadow-hover)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-card)'">
       <div style="background:rgba(16,185,129,0.1);color:var(--success);width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:32px;">
         <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2L2 5v6c0 5.5 3.5 10.7 7 12 3.5-1.3 7-6.5 7-12V5l-7-3z"/></svg>
       </div>
-      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">100% Precisión</h3>
-      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Si no cumples los requisitos de una beca, no la verás. Eliminamos el ruido para que te enfoques en lo que importa.</p>
+      <h3 class="font-heading" style="color:var(--text-primary);font-size:1.5rem;margin-bottom:16px;font-weight:700;">Filtros a tu medida</h3>
+      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7;">Filtra por edad y renta cuando la convocatoria lo indica. Si no lo dice, te la enseñamos igualmente para que no se te escape.</p>
     </div>
   </div>
 </section>
@@ -278,8 +278,8 @@
 
 </main>
 
-<!-- ===== BOLETÍN SEMANAL (js/boletin.js) ===== -->
-<section id="boletin" aria-labelledby="boletinTituloSeccion" style="max-width:720px;margin:64px auto 32px;padding:0 24px;">
+<!-- ===== BOLETÍN SEMANAL (js/boletin.js). Oculto hasta CONFIG.BOLETIN_ACTIVO ===== -->
+<section id="boletin" hidden aria-labelledby="boletinTituloSeccion" style="max-width:720px;margin:64px auto 32px;padding:0 24px;">
   <div class="auth-card" style="max-width:100%;">
     <h2 class="font-heading" id="boletinTituloSeccion" style="font-size:1.4rem;margin-bottom:8px;">Las becas nuevas, cada lunes en tu correo</h2>
     <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:20px;">Un correo a la semana con las becas nuevas y las que cierran pronto. Sin cuenta y sin spam: te das de baja con un clic.</p>
@@ -303,7 +303,7 @@
 <div class="modal-overlay" id="modalAlerta" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h2 class="modal-title" id="modalTitle">Guardar alerta</h2>
-    <p class="modal-subtitle">Te avisaremos por email cuando haya becas nuevas que encajen con estos filtros.</p>
+    <p class="modal-subtitle">En tu panel verás siempre las becas abiertas que encajan con estos filtros.</p>
     <div class="form-group">
       <label for="alertaNombre">Nombre de la alerta</label>
       <input type="text" class="form-input" id="alertaNombre" placeholder="Ej. Becas universitarias Sevilla" maxlength="60" pattern="[a-zA-Z0-9 ñÑáéíóúÁÉÍÓÚ\-_]+" title="Solo letras, números, espacios y guiones permitidos">

@@ -9,7 +9,8 @@
 (function () {
   var VERSION_CONSENTIMIENTO = '2026-10';
   var form = document.getElementById('boletinForm');
-  if (!form) return;
+  if (!form || !CONFIG.BOLETIN_ACTIVO) return;
+  document.getElementById('boletin').hidden = false;
 
   var email = document.getElementById('boletinEmail');
   var acepto = document.getElementById('boletinAcepto');
