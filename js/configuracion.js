@@ -38,29 +38,35 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (toggle) toggle.checked = false;
     }
     
-    // Notificaciones
-    const toggleCorreos = document.getElementById('toggleCorreos');
-    const confFrecuencia = document.getElementById('confFrecuencia');
-    
-    if (toggleCorreos) {
-      const savedCorreos = localStorage.getItem('becamax_correos');
-      if (savedCorreos !== null) toggleCorreos.checked = savedCorreos === 'true';
-      
-      toggleCorreos.addEventListener('change', (e) => {
-        localStorage.setItem('becamax_correos', e.target.checked);
-        showToast('Preferencia de correos guardada', 'success');
-      });
+    // Los ajustes de correo que había aquí solo se guardaban en este navegador y
+    // nadie los leía. A quien había dicho que no, se le cuenta.
+    if (localStorage.getItem('becamax_correos') === 'false' || localStorage.getItem('becamax_frecuencia') === 'nunca') {
+      document.getElementById('avisoAjusteAntiguo').hidden = false;
     }
-    
-    if (confFrecuencia) {
-      const savedFrecuencia = localStorage.getItem('becamax_frecuencia');
-      if (savedFrecuencia !== null) confFrecuencia.value = savedFrecuencia;
-      
-      confFrecuencia.addEventListener('change', (e) => {
-        localStorage.setItem('becamax_frecuencia', e.target.value);
-        showToast('Frecuencia de alertas guardada', 'success');
-      });
+  }
+
+  // ==========================================
+  // ALERTAS
+  // ==========================================
+  // Es lo único que mira el envío de alertas: filtros_guardados.activo.
+  async function pausarAlertas() {
+    const btn = document.getElementById('btnPausarAlertas');
+    btn.disabled = true;
+    const { data: { session } } = await AuthAPI.getSession();
+    const { error } = session
+      ? await supabaseClient.from('filtros_guardados').update({ activo: false }).eq('user_id', session.user.id)
+      : { error: { message: 'sin sesión' } };
+    btn.disabled = false;
+
+    if (error) {
+      console.error('Error al pausar las alertas:', error);
+      showToast('No se han podido pausar. Inténtalo de nuevo o páusalas en tu panel.', 'error');
+      return;
     }
+    localStorage.removeItem('becamax_correos');
+    localStorage.removeItem('becamax_frecuencia');
+    document.getElementById('avisoAjusteAntiguo').hidden = true;
+    showToast('Todas tus alertas están pausadas. Puedes volver a activarlas en tu panel.', 'success');
   }
   
   function alternarTema() {
@@ -167,16 +173,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function ejecutarEliminacionCuenta() {
     const btn = document.getElementById('btnConfirmarEliminar');
     btn.disabled = true;
-    btn.textContent = 'Destruyendo datos...';
+    btn.textContent = 'Borrando tus datos…';
   
     try {
-      // Llamar al RPC interno de Supabase para autoborrado
-      const { error } = await supabaseClient.rpc('delete_my_account');
-      
-      if (error) throw error;
-      
-      // La base de datos, en cascada, purgará todo (perfiles, alertas, incidencias).
-      await AuthAPI.signOut();
+      // El backend borra la cuenta y lo que no cae con ella: la foto, las
+      // incidencias y el boletín. También cierra la sesión.
+      const { error } = await AuthAPI.borrarCuenta();
+      if (error?.status === 404) {
+        // API anterior a esa ruta: lo de siempre, que al menos borra la cuenta.
+        const { error: errorRpc } = await supabaseClient.rpc('delete_my_account');
+        if (errorRpc) throw errorRpc;
+        await AuthAPI.signOut();
+      } else if (error) {
+        throw error;
+      }
+      localStorage.removeItem('becamax_favorites');
       
       showToast('Tu cuenta ha sido eliminada por completo. ¡Buena suerte!', 'success');
       

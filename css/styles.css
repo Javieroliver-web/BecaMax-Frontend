@@ -8,6 +8,8 @@
    encontrado en produccion, mas notorio ahora que la comprobacion de
    sesion es una peticion de red real en vez de instantanea). */
 html { background: #0a0f1c; }
+/* El display de .btn y otras clases gana al [hidden] del navegador: lo oculto se veía. */
+[hidden] { display: none !important; }
 html.light-mode { background: #f6f9fc; }
 
 :root {

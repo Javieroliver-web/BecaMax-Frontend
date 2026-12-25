@@ -64,31 +64,20 @@
     </div>
   </div>
 
-  <!-- Sección: Notificaciones -->
+  <!-- Sección: Alertas. Aquí había un interruptor de correos y una frecuencia que
+       solo se guardaban en el navegador y no hacían nada (25/12/2026). Lo que
+       manda es si cada alerta está activa. -->
   <div class="auth-card" style="max-width:100%; margin-bottom: 24px;">
-    <h2 style="font-size: 1.25rem; margin-bottom: 16px; color: var(--text-primary);">Notificaciones</h2>
-    
-    <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-tertiary); padding:16px; border-radius:var(--border-radius); border:1px solid var(--glass-border); margin-bottom:12px;">
-      <div>
-        <h3 style="font-size:1rem; margin-bottom:4px;">Emails Promocionales</h3>
-        <p style="font-size:0.85rem; color:var(--text-secondary);">Recibir recomendaciones y recordatorios sobre BecaMax.</p>
-      </div>
-      <label class="toggle" title="Aceptar correos promocionales">
-        <input type="checkbox" id="toggleCorreos" checked>
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
-
-    <!-- Frecuencia de Alertas de Becas -->
-    <div class="form-group" style="margin-top:20px;">
-      <label style="font-size:0.9rem; margin-bottom:8px;">Frecuencia del escáner profundo de alertas</label>
-      <select class="form-input" id="confFrecuencia">
-        <option value="diario">Todos los días</option>
-        <option value="semanal" selected>Una vez a la semana (Lunes)</option>
-        <option value="nunca">Pausar alertas temporamente</option>
-      </select>
-      <p style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Las alertas semanales son recomendadas para evitar saturar tu bandeja de entrada.</p>
-    </div>
+    <h2 style="font-size: 1.25rem; margin-bottom: 16px; color: var(--text-primary);">Alertas de becas</h2>
+    <p id="avisoAjusteAntiguo" role="status" hidden style="font-size:0.9rem; color:var(--text-primary); background:var(--bg-tertiary); padding:16px; border-radius:var(--border-radius); border:1px solid var(--warning); margin-bottom:16px;">
+      Aquí habías elegido no recibir correos o pausar las alertas, pero ese ajuste no llegaba a aplicarse. Lo sentimos. Si sigues sin quererlas, páusalas con el botón de abajo.
+    </p>
+    <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">
+      Puedes activar, pausar o borrar cada alerta en <a href="dashboard.html" style="color:var(--primary-light); text-decoration:underline;">tu panel</a>. Con una alerta pausada no te avisamos de nada.
+    </p>
+    <button type="button" class="btn btn-secondary btn-full" id="btnPausarAlertas" onclick="pausarAlertas()">
+      Pausar todas mis alertas
+    </button>
   </div>
 
   <!-- Sección: Seguridad -->
@@ -119,7 +108,7 @@
   <div class="auth-card" style="max-width:100%; margin-bottom: 24px;">
     <h2 style="font-size: 1.25rem; margin-bottom: 16px; color: var(--text-primary);">Tus datos</h2>
     <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">
-      Descarga en un archivo todo lo que BecaMax guarda sobre ti: tu cuenta, tu perfil, favoritos, alertas, notificaciones, incidencias y el registro de tus visitas.
+      Descarga en un archivo todo lo que BecaMax guarda sobre ti: tu cuenta, tu perfil, favoritos, alertas, notificaciones, incidencias, fotos y la suscripción al boletín, si la tienes.
     </p>
     <button type="button" class="btn btn-secondary btn-full" id="btnDescargarDatos" onclick="descargarMisDatos()">
       Descargar mis datos

@@ -58,7 +58,7 @@ async function _authPost(path, body) {
       body: JSON.stringify(body || {})
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { data: null, error: { message: json.message || 'Error de red' } };
+    if (!res.ok) return { data: null, error: { message: json.message || 'Error de red', status: res.status } };
     return { data: json.data !== undefined ? json.data : json, error: null };
   } catch (e) {
     return { data: null, error: { message: 'Error de conexión' } };
@@ -133,6 +133,11 @@ const AuthAPI = {
       });
     }
     return _sessionPromise;
+  },
+  async borrarCuenta() {
+    const result = await _authPost('/auth/borrar-cuenta');
+    if (!result.error) { _invalidateSession(); _invalidatePerfil(); }
+    return result;
   },
   async updateUser(attrs) {
     const result = await _authPost('/auth/update-user', attrs);
