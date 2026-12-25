@@ -296,7 +296,12 @@ async function renderNotificaciones() {
     .limit(20);
 
   if (!error && data) NOTIFICACIONES = data;
+  pintarNotificaciones();
+}
 
+// Solo pinta lo que hay en memoria. Al marcar como leídas no se vuelve a pedir
+// la lista: podía llegar antes que el cambio y salían otra vez sin leer.
+function pintarNotificaciones() {
   const lista = document.getElementById('notificationsList');
   const badges = [document.getElementById('notifBadge'), document.getElementById('notifBadgeMobile')];
   const sinLeer = NOTIFICACIONES.filter(n => !n.leida).length;
@@ -318,14 +323,14 @@ async function renderNotificaciones() {
   lista.innerHTML = NOTIFICACIONES.map(n => {
     const fechaStr = new Date(n.created_at).toLocaleDateString('es-ES', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
     return `
-    <div class="notification-item ${n.leida ? '' : 'unread'}" onclick="marcarNotificacionLeida('${n.id}', '${n.url_destino || ''}')">
-      <div class="notif-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-      <div class="notif-content">
-        <div class="notif-title">${escapeHtml(n.titulo)}</div>
-        <div class="notif-text">${escapeHtml(n.texto)}</div>
-        <div class="notif-time">${fechaStr}</div>
-      </div>
-    </div>
+    <button type="button" class="notification-item ${n.leida ? '' : 'unread'}" data-id="${escapeHtml(n.id)}" data-url="${escapeHtml(n.url_destino || '')}" onclick="marcarNotificacionLeida(this.dataset.id, this.dataset.url)">
+      <span class="notif-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+      <span class="notif-content">
+        <span class="notif-title">${escapeHtml(n.titulo)}</span>
+        <span class="notif-text">${escapeHtml(n.texto)}</span>
+        <span class="notif-time">${fechaStr}${n.leida ? '' : ' · Sin leer'}</span>
+      </span>
+    </button>
   `}).join('');
 }
 
@@ -333,8 +338,10 @@ async function marcarNotificacionLeida(id, url) {
   const notif = NOTIFICACIONES.find(n => n.id === id);
   if (notif && !notif.leida) {
     notif.leida = true; // Actualización optimista
-    renderNotificaciones(); // Re-renderizar rápido
-    
+    pintarNotificaciones(); // Re-renderizar rápido
+    // Al repintar se pierde el foco: quien va con teclado sigue donde estaba.
+    document.getElementById('notificationsList').querySelector(`[data-id="${id}"]`)?.focus();
+
     // Sincronizar en background
     await supabaseClient.from('notificaciones').update({ leida: true }).eq('id', id);
   }
@@ -352,7 +359,7 @@ async function marcarTodasLeidas() {
 
   // Optimista
   NOTIFICACIONES.forEach(n => n.leida = true);
-  renderNotificaciones();
+  pintarNotificaciones();
   showToast('Todas las notificaciones leídas', 'success');
 
   // Background sync

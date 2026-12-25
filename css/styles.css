@@ -348,12 +348,13 @@ body.light-mode .badge-cerrada{opacity:1;color:#334155;border-color:#cbd5e1}
 
 /* Lista de notificaciones */
 .notifications-list{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
-.notification-item{display:flex;gap:14px;padding:14px;background:var(--bg-tertiary);border-radius:14px;border:1px solid var(--glass-border);transition:var(--transition);cursor:pointer;position:relative}
+.notification-item{display:flex;gap:14px;padding:14px;background:var(--bg-tertiary);border-radius:14px;border:1px solid var(--glass-border);transition:var(--transition);cursor:pointer;position:relative;width:100%;flex-shrink:0;text-align:left;color:inherit}
 .notification-item:hover{background:var(--glass-hover);border-color:var(--primary-light)}
 .notification-item.unread{border-left:3px solid var(--primary)}
 .notification-item.unread::after{content:'';position:absolute;top:14px;right:14px;width:8px;height:8px;background:var(--primary);border-radius:50%}
 .notif-icon{font-size:1.4rem;flex-shrink:0}
-.notif-content{flex:1}
+.notif-content{flex:1;min-width:0}
+.notif-content>span{display:block}
 .notif-title{font-size:.88rem;font-weight:700;margin-bottom:3px;color:var(--text-primary)}
 .notif-text{font-size:.82rem;color:var(--text-secondary);line-height:1.4}
 .notif-time{font-size:.72rem;color:var(--text-muted);margin-top:6px;font-weight:500}
@@ -381,7 +382,7 @@ body.light-mode .badge-cerrada{opacity:1;color:#334155;border-color:#cbd5e1}
 .auth-google{margin-bottom:22px}
 .auth-google-btn{gap:10px}
 .auth-google-legal{margin-top:10px;font-size:.74rem;line-height:1.5;color:var(--text-muted);text-align:center}
-.auth-google-legal a{color:var(--primary-light)}
+.auth-google-legal a{color:var(--primary-light);text-decoration:underline}
 .auth-divider{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:.78rem;color:var(--text-muted)}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--glass-border)}
 .auth-form{display:none}
