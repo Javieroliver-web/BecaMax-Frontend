@@ -9,6 +9,7 @@ let NOTIFICACIONES = []; // Cargadas dinámicamente desde Supabase
 // ---- Etiquetas legibles de filtros -------------------------
 function resumenFiltros(filtros) {
   const partes = [];
+  filtros = filtros || {};
   if (filtros.tipo)       partes.push(filtros.tipo);
   if (filtros.region)     partes.push(filtros.region);
   if (filtros.area && filtros.area !== 'Cualquier área') partes.push(filtros.area);
@@ -21,22 +22,7 @@ function resumenFiltros(filtros) {
 
 // ---- Contar coincidencias de un filtro ---------------------
 function contarCoincidencias(filtros) {
-  const hoy = new Date(); hoy.setHours(0,0,0,0);
-  return BECAS.filter(b => {
-    const dias = Math.ceil((new Date(b.deadline) - hoy) / 86400000);
-    if (filtros.tipo   && b.tipo !== filtros.tipo) return false;
-    if (filtros.region && b.region !== filtros.region && b.region !== 'Nacional') return false;
-    if (filtros.area   && b.area !== filtros.area && b.area !== 'Cualquier área') return false;
-    if (filtros.importeMin && b.importe && b.importe.max < filtros.importeMin) return false;
-    if (filtros.importeMax && b.importe && b.importe.min > filtros.importeMax) return false;
-    if (filtros.plazo === 'abiertas' && dias < 0) return false;
-    return true;
-  }).length;
-}
-
-// ---- Formatear fecha corta ---------------------------------
-function fmtFecha(iso) {
-  return new Date(iso).toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
+  return filtrarAbiertas(BECAS, filtros).length;
 }
 
 // ---- Render de una alerta ----------------------------------
@@ -78,25 +64,8 @@ function renderBecasRecomendadas(alertas) {
     return;
   }
 
-  const hoy = new Date(); hoy.setHours(0,0,0,0);
-  const idsVistos = new Set();
-  const recomendadas = [];
-
-  activas.forEach(a => {
-    BECAS.forEach(b => {
-      if (idsVistos.has(b.id)) return;
-      const dias = Math.ceil((new Date(b.deadline) - hoy) / 86400000);
-      if (dias < 0) return;
-      const f = a.filtros;
-      if (f.tipo   && b.tipo !== f.tipo) return;
-      if (f.region && b.region !== f.region && b.region !== 'Nacional') return;
-      if (f.area   && b.area !== f.area && b.area !== 'Cualquier área') return;
-      if (f.importeMin && b.importe && b.importe.max < f.importeMin) return;
-      if (f.importeMax && b.importe && b.importe.min > f.importeMax) return;
-      idsVistos.add(b.id);
-      recomendadas.push(b);
-    });
-  });
+  // Una beca que encaja con dos alertas sale una sola vez.
+  const recomendadas = [...new Set(activas.flatMap(a => filtrarAbiertas(BECAS, a.filtros)))];
 
   if (!recomendadas.length) {
     document.getElementById('becasRecomendadas').innerHTML = `
@@ -110,7 +79,7 @@ function renderBecasRecomendadas(alertas) {
 
   // Reutilizar renderCard de app.js
   document.getElementById('becasRecomendadas').innerHTML =
-    recomendadas.sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+    ordenarBecas(recomendadas)
                 .map((b, i) => renderCard(b, i * 40))
                 .join('');
 }
@@ -133,25 +102,12 @@ async function cargarBecasPerfil() {
     return;
   }
   
-  const hoy = new Date(); hoy.setHours(0,0,0,0);
-  const edadUsuario = perfil.fecha_nacimiento ? calcularEdad(perfil.fecha_nacimiento) : null;
-
-  const recomendadas = BECAS.filter(b => {
-    const dias = Math.ceil((new Date(b.deadline) - hoy) / 86400000);
-    if (dias < 0) return false;
-    if (perfil.tipo_estudio && b.tipo !== perfil.tipo_estudio) return false;
-    if (perfil.region && b.region !== perfil.region && b.region !== 'Nacional') return false;
-    if (perfil.area && perfil.area !== 'Cualquier área' && b.area !== perfil.area && b.area !== 'Cualquier área') return false;
-    // Edad/renta: solo excluye cuando AMBOS lados (perfil y beca) tienen el
-    // dato -- si falta en cualquiera de los dos, se muestra igualmente (es
-    // mejor mostrar de mas que ocultar una beca a la que si podrias optar).
-    if (edadUsuario !== null && b.edad_min != null && edadUsuario < Number(b.edad_min)) return false;
-    if (edadUsuario !== null && b.edad_max != null && edadUsuario > Number(b.edad_max)) return false;
-    // PostgREST devuelve las columnas `numeric` como string para no perder
-    // precision -- comparar sin convertir seria lexicografico ("9000" >
-    // "11939" por el primer caracter), no numerico. Number() explicito.
-    if (perfil.renta_familiar_anual != null && b.renta_max != null && Number(perfil.renta_familiar_anual) > Number(b.renta_max)) return false;
-    return true;
+  const recomendadas = filtrarAbiertas(BECAS, {
+    tipo: perfil.tipo_estudio,
+    region: perfil.region,
+    area: perfil.area === 'Cualquier área' ? '' : perfil.area,
+    edad: perfil.fecha_nacimiento ? calcularEdad(perfil.fecha_nacimiento) : null,
+    renta: perfil.renta_familiar_anual,
   });
 
   if (!recomendadas.length) {
@@ -165,22 +121,33 @@ async function cargarBecasPerfil() {
   }
   
   document.getElementById('becasPerfil').innerHTML =
-    recomendadas.sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+    ordenarBecas(recomendadas)
                 .map((b, i) => renderCard(b, i * 40))
                 .join('');
 }
 
 // ---- Carga de becas desde la API (con fallback estático) ---
 async function cargarBecasDesdeAPI() {
-  const API_URL = CONFIG.API_URL;
-  try {
-    const res = await fetch(`${API_URL}/becas?limit=100`);
+  const pedir = async (filtro) => {
+    const res = await fetch(`${CONFIG.API_URL}/becas?limit=100${filtro}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const result = await res.json();
-    BECAS = result.data || [];
+    return (await res.json()).data || [];
+  };
+  try {
+    // Aparte las abiertas, para que las cerradas no las dejen fuera de las 100.
+    // Las cerradas hacen falta por si alguna es favorita.
+    const [abiertas, todas] = await Promise.all([pedir('&plazo=abiertas'), pedir('')]);
+    BECAS = [...new Map([...todas, ...abiertas].map(b => [String(b.id), b])).values()];
   } catch {
     if (typeof BECAS_ESTATICAS !== 'undefined') BECAS = BECAS_ESTATICAS;
   }
+}
+
+// En este orden: las alertas cuentan sobre las becas ya cargadas. En paralelo
+// salía «0 becas coinciden» si llegaban antes.
+async function cargarBecasYAlertas() {
+  await cargarBecasDesdeAPI();
+  await cargarAlertas();
 }
 
 // ---- Funciones CRUD (Alertas) ------------------------------
@@ -280,20 +247,6 @@ function calcularEdad(fechaNacimiento) {
 }
 
 // ---- Helpers (los mismos que app.js, para las recomendadas)
-function diasRestantes(deadline) {
-  const hoy = new Date(); hoy.setHours(0,0,0,0);
-  return Math.ceil((new Date(deadline) - hoy) / 86400000);
-}
-function urgencia(dias) {
-  if (dias < 0) return 'cerrada';
-  if (dias <= 7) return 'urgente';
-  if (dias <= 30) return 'proximo';
-  return 'disponible';
-}
-function urgenciaLabel(u, dias) {
-  if (u === 'cerrada') return 'Cerrada';
-  return `${dias}d restantes`;
-}
 function formatImporte(b) {
   if (!b.importe) return 'Consultar';
   if (b.importe.min === b.importe.max) return b.importe.min.toLocaleString('es-ES') + ' €';
@@ -320,7 +273,7 @@ function renderCard(b, delay = 0) {
     </div>
     <div class="card-meta">
       <div class="meta-item"><div class="meta-label">Importe</div><div class="meta-value">${formatImporte(b)}</div></div>
-      <div class="meta-item"><div class="meta-label">Plazo</div><div class="meta-value">${new Date(b.deadline).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'})}</div></div>
+      <div class="meta-item"><div class="meta-label">Plazo</div><div class="meta-value">${formatFecha(b.deadline)}</div></div>
     </div>
     <div class="countdown-bar"><div class="countdown-fill ${u}" style="width:${pct}%"></div></div>
     <div class="card-actions">
@@ -435,10 +388,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (gridPerfil) gridPerfil.innerHTML = skeletonHTML;
   if (gridRec) gridRec.innerHTML = skeletonHTML;
 
-  // Cargar todo en paralelo
-  const [,, perfilData] = await Promise.all([
-    cargarBecasDesdeAPI(),
-    cargarAlertas(),
+  const [, perfilData] = await Promise.all([
+    cargarBecasYAlertas(),
     PerfilAPI.getMine()
   ]);
   await cargarBecasPerfil(); // Depende de BECAS ya cargado

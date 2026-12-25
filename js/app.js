@@ -11,7 +11,7 @@ let filtrosActivos = {
   area: '',
   importeMin: null,
   importeMax: null,
-  plazo: '',
+  plazo: 'abiertas', // «Ver solo becas abiertas» viene marcado
   edad: null,
   renta: null,
 };
@@ -84,6 +84,7 @@ async function cargarBecas() {
     BECAS = result.data || [];
 
     // Indicar en consola si estamos usando datos estáticos o Supabase
+    avisarReserva(result.meta?.fuente === 'estatico');
     if (result.meta?.fuente === 'estatico') {
       console.info('[BecaMax] Cargando becas desde datos estáticos (fallback).');
     } else {
@@ -94,11 +95,11 @@ async function cargarBecas() {
     renderGrid();
 
     // Embudo: solo cuenta como "búsqueda" si el usuario aplicó algo (no la
-    // carga inicial de la página, que llega con los filtros vacíos). No se
+    // carga inicial de la página, que solo lleva «abiertas»). No se
     // envía el texto libre buscado, solo las categorías (no es dato
     // personal identificable, a diferencia de lo que alguien escriba).
     const hayFiltroActivo = filtrosActivos.busqueda || filtrosActivos.tipo || filtrosActivos.region ||
-      filtrosActivos.area || filtrosActivos.plazo || filtrosActivos.importeMin !== null || filtrosActivos.importeMax !== null;
+      filtrosActivos.area || (filtrosActivos.plazo && filtrosActivos.plazo !== 'abiertas') || filtrosActivos.importeMin !== null || filtrosActivos.importeMax !== null;
     if (hayFiltroActivo) {
       AnalyticsAPI.track('busqueda', {
         tipo: filtrosActivos.tipo || null,
@@ -113,12 +114,18 @@ async function cargarBecas() {
     // Fallback: usar el array estático incluido en la página si el backend no responde
     if (typeof BECAS_ESTATICAS !== 'undefined') {
       BECAS = BECAS_ESTATICAS;
+      avisarReserva(true);
       actualizarStats();
       renderGrid();
     }
   }
 }
 
+// Con la base de datos caída se enseña una lista de ejemplo: hay que decirlo.
+function avisarReserva(esReserva) {
+  const aviso = document.getElementById('avisoReserva');
+  if (aviso) aviso.hidden = !esReserva;
+}
 
 async function fetchNews() {
   try {
@@ -170,30 +177,7 @@ async function fetchNews() {
 
 // Eliminado esperarBackend() porque la pantalla de carga se quitó
 
-// ---- Utilidades de fecha -----------------------------------
-function diasRestantes(deadline) {
-  const hoy  = new Date(); hoy.setHours(0,0,0,0);
-  const fin  = new Date(deadline);
-  return Math.ceil((fin - hoy) / 86400000);
-}
-
-function formatFecha(iso) {
-  const d = new Date(iso);
-  return d.toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
-}
-
-function urgencia(dias) {
-  if (dias < 0)  return 'cerrada';
-  if (dias <= 7)  return 'urgente';
-  if (dias <= 30) return 'proximo';
-  return 'disponible';
-}
-
-function urgenciaLabel(u, dias) {
-  if (u === 'cerrada') return 'Cerrada';
-  return `${dias}d restantes`;
-}
-
+// ---- Utilidades (plazos, filtros y orden: becas-comun.js) --
 function formatImporte(b) {
   if (!b.importe) return 'Consultar';
   if (b.importe.min === b.importe.max) return `${b.importe.min.toLocaleString('es-ES')} €`;
@@ -208,49 +192,6 @@ function tipoLabel(t) {
     formacion:'Formación', primaria:'Primaria/ESO'
   };
   return map[t] || t;
-}
-
-// ---- Filtrado ----------------------------------------------
-function aplicarFiltros(becas) {
-  const { busqueda, tipo, region, area, importeMin, importeMax, plazo } = filtrosActivos;
-  return becas.filter(b => {
-    const dias = diasRestantes(b.deadline);
-    const u = urgencia(dias);
-
-    if (tipo   && b.tipo !== tipo)   return false;
-    if (region && b.region !== region && b.region !== 'Nacional') return false;
-    if (area   && b.area !== area && b.area !== 'Cualquier área') return false;
-    if (importeMin !== null && b.importe && b.importe.max < importeMin)  return false;
-    if (importeMax !== null && b.importe && b.importe.min > importeMax)  return false;
-
-    if (plazo === 'urgente')    return u === 'urgente';
-    if (plazo === 'proximo')    return u === 'proximo';
-    if (plazo === 'disponible') return u === 'disponible';
-    if (plazo === 'abiertas')   return u !== 'cerrada';
-
-    if (busqueda) {
-      const q = busqueda.toLowerCase();
-      return (
-        b.nombre.toLowerCase().includes(q)   ||
-        b.entidad.toLowerCase().includes(q)  ||
-        b.etiquetas.some(e => e.toLowerCase().includes(q))
-      );
-    }
-    return true;
-  });
-}
-
-// ---- Ordenación --------------------------------------------
-function ordenar(becas, orden) {
-  return [...becas].sort((a, b) => {
-    if (orden === 'deadline') {
-      return new Date(a.deadline) - new Date(b.deadline);
-    }
-    if (orden === 'importe_desc') return (b.importe?.max ?? 0) - (a.importe?.max ?? 0);
-    if (orden === 'importe_asc')  return (a.importe?.min ?? 0) - (b.importe?.min ?? 0);
-    if (orden === 'nombre')       return a.nombre.localeCompare(b.nombre);
-    return 0;
-  });
 }
 
 // ---- Render de card ----------------------------------------
@@ -309,19 +250,20 @@ function actualizarStats(becasFiltradas) {
 
 // ---- Render principal --------------------------------------
 function renderGrid(append = false) {
-  const filtradas  = aplicarFiltros(BECAS);
-  const ordenadas  = ordenar(filtradas, ordenActual);
+  const filtradas  = filtrarBecas(BECAS, filtrosActivos);
+  const ordenadas  = ordenarBecas(filtradas, ordenActual);
   const grid       = document.getElementById('becasGrid');
   const countEl    = document.getElementById('countText');
 
   countEl.textContent = ordenadas.length;
 
   if (ordenadas.length === 0) {
+    const soloAbiertas = filtrosActivos.plazo === 'abiertas';
     grid.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        <h3>Sin resultados</h3>
-        <p>Prueba a cambiar los filtros o amplía la búsqueda.</p>
+        <h3>${soloAbiertas ? 'No hay becas abiertas que encajen ahora mismo' : 'Sin resultados'}</h3>
+        <p>${soloAbiertas ? 'Cambia los filtros, o desmarca «Ver solo becas abiertas» para ver también las que ya han cerrado.' : 'Prueba a cambiar los filtros o amplía la búsqueda.'}</p>
       </div>`;
     const loadMoreBtn = document.getElementById('loadMoreBtn');
     if (loadMoreBtn) loadMoreBtn.style.display = 'none';
@@ -477,14 +419,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Reset filtros
   document.getElementById('btnResetFiltros').addEventListener('click', () => {
-    filtrosActivos = { busqueda:'', tipo:'', region:'', area:'', importeMin:null, importeMax:null, plazo:'', edad:null, renta:null };
+    filtrosActivos = { busqueda:'', tipo:'', region:'', area:'', importeMin:null, importeMax:null, plazo:'abiertas', edad:null, renta:null };
     searchInput.value = '';
     searchClear.classList.remove('visible');
     document.getElementById('filtroTipo').value = '';
     document.getElementById('filtroRegion').value = '';
     document.getElementById('filtroArea').value = '';
     document.getElementById('filtroPlazo').value = '';
-    document.getElementById('filtroSoloAbiertas').checked = false;
+    document.getElementById('filtroSoloAbiertas').checked = true;
     document.getElementById('filtroImporteMin').value = '';
     document.getElementById('filtroImporteMax').value = '';
     document.getElementById('filtroEdad').value = '';

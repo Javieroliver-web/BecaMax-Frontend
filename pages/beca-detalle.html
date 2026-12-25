@@ -155,6 +155,7 @@
 <script src="../js/vendor/supabase-js-2.121.0.js"></script>
   <script src="../js/supabase.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/becas-comun.js"></script>
   <script src="../js/cookies.js"></script>
 
   <script>
@@ -168,16 +169,11 @@
       return d.innerHTML;
     }
 
-    function diasRestantes(deadline) {
-      const hoy = new Date(); hoy.setHours(0,0,0,0);
-      return Math.ceil((new Date(deadline) - hoy) / 86400000);
-    }
-
-    function urgenciaLabel(dias) {
-      if (dias < 0)   return { text: 'Cerrada', cls: 'cerrada' };
-      if (dias <= 7)  return { text: `${dias} días restantes`, cls: 'urgente' };
-      if (dias <= 30) return { text: `${dias} días restantes`, cls: 'proximo' };
-      return           { text: `${dias} días restantes`, cls: 'disponible' };
+    // El plazo escrito entero (en las tarjetas va abreviado).
+    function textoPlazo(dias) {
+      if (dias < 0)   return 'Cerrada';
+      if (dias === 0) return 'Último día';
+      return dias === 1 ? '1 día restante' : `${dias} días restantes`;
     }
 
     function formatImporte(imp) {
@@ -247,7 +243,7 @@
       badgeCont.appendChild(bTipo);
 
       const dias = diasRestantes(beca.deadline);
-      const urg  = urgenciaLabel(dias);
+      const urg  = { text: textoPlazo(dias), cls: urgencia(dias) };
       const bUrg = document.createElement('span');
       bUrg.className = `badge badge-${urg.cls}`;
       bUrg.textContent = urg.text;
@@ -260,8 +256,7 @@
       document.getElementById('becaUrgencia').innerHTML   = `<span class="badge badge-${urg.cls}" style="font-size:.85rem;">${urg.text}</span>`;
       document.getElementById('btnApply').href            = safeUrl(beca.url);
 
-      const deadline = new Date(beca.deadline);
-      document.getElementById('becaPlazo').textContent = deadline.toLocaleDateString('es-ES', {
+      document.getElementById('becaPlazo').textContent = formatFecha(beca.deadline, {
         day: '2-digit', month: 'long', year: 'numeric'
       });
 

@@ -120,12 +120,12 @@ async function renderFavoritosSection(containerId) {
     becasFav = BECAS.filter(b => favIds.includes(String(b.id)));
   }
 
-  if (becasFav.length === 0) {
-    container.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">Cargando datos de las becas...</p>`;
-    return;
-  }
+  // Las que faltan: la beca ya no existe, o no se ha podido cargar la lista.
+  const faltan = favIds.length - becasFav.length;
+  const aviso = faltan === 0 ? '' : `<p style="color:var(--text-muted);grid-column:1/-1;">${
+    faltan === 1 ? 'Una beca que guardaste ya no está en la lista.' : `${faltan} becas que guardaste ya no están en la lista.`}</p>`;
 
   container.innerHTML = becasFav
     .map((b, i) => (typeof renderCard === 'function' ? renderCard(b, i * 30) : ''))
-    .join('');
+    .join('') + aviso;
 }
