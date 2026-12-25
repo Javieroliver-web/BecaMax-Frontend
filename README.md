@@ -17,6 +17,7 @@ Toda la persistencia (usuarios, becas, alertas, favoritos, avatares, noticias, l
 index.html                 ← Buscador principal / dashboard público
 pages/
   auth.html                 ← Registro / Login
+  nueva-contrasena.html      ← Poner una contraseña nueva desde el enlace del correo
   dashboard.html             ← Panel de alertas del usuario logueado
   perfil.html                ← Perfil académico + foto de avatar
   configuracion.html         ← Ajustes de cuenta
@@ -29,7 +30,9 @@ pages/
   admin-monitorizacion.html    ← Panel admin (logs, salud del sistema)
   admin-incidencias.html       ← Panel admin (incidencias reportadas)
 js/
-  supabase.js, config.js       ← Cliente y configuración de Supabase
+  config.js                     ← Dirección de la API, captcha y boletín
+  supabase.js                   ← Cliente de Supabase (dirección y clave pública) y sesión
+  becas-comun.js                ← Plazos, filtros y orden de las becas (portada, panel y ficha)
   app.js                        ← Motor de filtrado/render del buscador
   auth.js                       ← Lógica de sesión Supabase (compartida)
   dashboard.js                  ← CRUD de alertas del usuario
@@ -37,9 +40,10 @@ js/
   perfil.js                     ← Perfil académico y avatar
   configuracion.js               ← Ajustes de cuenta
   admin.js                       ← Lógica de los paneles de admin
-  incidencias.js, cookies.js, adblock.js, logger.js
+  incidencias.js, cookies.js, adblock.js, error-reporter.js
+  vendor/                        ← supabase-js, con versión fija
 data/becas.js                  ← Dataset de respaldo (las becas reales vienen de Supabase, sincronizadas desde la BDNS)
-vercel.json                    ← Cabeceras de seguridad (CSP, Referrer-Policy, Permissions-Policy)
+vercel.json                    ← Reenvío de /api a la API y cabeceras de seguridad (CSP, Referrer-Policy, Permissions-Policy)
 ```
 
 ---
@@ -49,22 +53,35 @@ vercel.json                    ← Cabeceras de seguridad (CSP, Referrer-Policy,
 ### 1. Supabase (Auth + Base de datos + Storage)
 
 1. Crea cuenta en [supabase.com](https://supabase.com) y un proyecto.
-2. En **Project Settings → API**, copia `Project URL` y `anon/public key` a `js/config.js`.
-3. Crea las tablas necesarias (`becas`, `perfiles`, `filtros_guardados`/alertas, `favoritos`, `noticias`, `system_logs`, `incidencias`) con RLS activada — ver el esquema vivo del proyecto en el dashboard de Supabase, no hay un `setup.sql` único ya que el esquema evolucionó de forma incremental.
-4. Crea un bucket público **`avatars`** en Storage para las fotos de perfil.
-5. En **Authentication → Settings**, configura la URL de confirmación de email.
+2. En **Project Settings → API**, copia `Project URL` y `anon/public key` a `js/supabase.js` (`SUPABASE_URL` y `SUPABASE_ANON_KEY`). Pon también esa dirección en la CSP de `vercel.json`.
+3. Crea las tablas ejecutando los SQL de `Backend-BecaMax/supabase/` **en el orden que indica su README**. También crean el almacén de las fotos de perfil.
+4. En **Authentication → URL Configuration**, pon la dirección de la web en *Site URL* y añade a *Redirect URLs* las de `/pages/nueva-contrasena` (web) y `/api/auth/google/callback` (API).
 
 ### 2. Backend (API)
 
-El repo `Backend-BecaMax` expone `/api/becas`, `/api/alerts`, `/api/admin`, `/api/logs` y `/api/bdns`. Necesita sus propias variables de entorno (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `FRONTEND_URL`, etc.) — ver ese repo para el detalle.
+El repo `Backend-BecaMax` se arranca con `npm ci` y `npm run dev`, y escucha en `http://localhost:3000`. Sus variables de entorno están en su README; para trabajar en local hace falta `FRONTEND_URL=http://localhost:5500`.
 
 ### 3. Abrir el frontend en local
 
 ```
-npx serve .
+npx serve -l 5500
 ```
 
-Navega a `http://localhost:3000` (o el puerto que indique `serve`).
+Navega a `http://localhost:5500` (el 3000 es el de la API). En `localhost`, la web llama a `http://localhost:3000/api`; publicada, a `/api` en su propio dominio, que `vercel.json` reenvía a la API. Así la cookie de sesión es de la propia web y funciona también en Safari.
+
+### 4. Pruebas
+
+```
+node --test
+```
+
+No hacen falta dependencias.
+
+---
+
+## Publicar
+
+Primero la API y después la web: la web usa rutas que la API antigua no tiene (contraseña nueva, eliminar la cuenta). Antes de la API, los SQL que piden los README y los commits de `Backend-BecaMax`.
 
 ---
 
@@ -87,5 +104,7 @@ Activado en `index.html`, pero **no solicitar la revisión todavía**: el sitio 
 - [x] Sincronización automática con la BDNS (Hacienda)
 - [x] Panel de administración (noticias, monitorización, incidencias)
 - [x] Content-Security-Policy completa
-- [ ] Edge Function + envío de emails para alertas de plazo
+- [x] Envío de las alertas por correo (cron diario de la API)
+- [ ] Dominio propio verificado en Resend: hasta entonces los correos de las alertas y el boletín no salen, y la web no los promete
+- [ ] Analítica: falta el código de Cloudflare en `js/cookies.js` (`CF_ANALYTICS_TOKEN`)
 - [ ] Revisión de Google AdSense
