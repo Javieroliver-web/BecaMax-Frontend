@@ -6,13 +6,16 @@ const CONFIG = {
   // Determinar si estamos en desarrollo local o en producción
   IS_LOCAL: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1',
   
-  // URL base del backend
-  get API_URL() {
-    return this.IS_LOCAL ? 'http://localhost:3000/api' : 'https://beca-max-backend.vercel.app/api';
+  // La API se llama por el dominio de la propia web, y Vercel reenvía /api a
+  // Backend-BecaMax (rewrites de vercel.json). Así la cookie de sesión es de
+  // este sitio: Safari (iPhone, iPad y Mac) y otros navegadores bloquean las de
+  // otros sitios, y allí se entraba y la web seguía como si no.
+  get BASE_URL() {
+    return this.IS_LOCAL ? 'http://localhost:3000' : '';
   },
 
-  get BASE_URL() {
-    return this.IS_LOCAL ? 'http://localhost:3000' : 'https://beca-max-backend.vercel.app';
+  get API_URL() {
+    return this.BASE_URL + '/api';
   },
 
   // Sitekey pública de hCaptcha (sustituye a Cloudflare Turnstile). No es

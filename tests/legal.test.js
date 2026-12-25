@@ -124,7 +124,7 @@ test('la analítica de Cloudflare, sin cookies, se carga siempre que haya token,
     assert.deepStrictEqual(inyectados, ['https://static.cloudflareinsights.com/beacon.min.js']);
   }
   const vercel = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
-  const csp = vercel.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
+  const csp = vercel.headers.flatMap((r) => r.headers).find((h) => h.key === 'Content-Security-Policy').value;
   assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
   assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
 });
