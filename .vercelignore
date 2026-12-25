@@ -1,2 +1,11 @@
-# Los tests no forman parte de la web: que Vercel no los publique.
+# Lo que no forma parte de la web: que Vercel no lo publique.
 tests/
+# Notas internas. En la raíz solo se publican estos dos .txt.
+/*.txt
+!/robots.txt
+!/ads.txt
+README.md
+.github/
+Dockerfile
+.dockerignore
+sonar-project.properties
