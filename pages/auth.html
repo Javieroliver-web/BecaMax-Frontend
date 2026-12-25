@@ -180,7 +180,9 @@
   }
   const googleErrors = {
     google: 'No se pudo iniciar sesión con Google. Inténtalo de nuevo o usa tu correo.',
-    bloqueada: 'Cuenta suspendida por la administración.'
+    bloqueada: 'Cuenta suspendida por la administración.',
+    // Lo manda js/enlace-recuperacion.js: un enlace de un correo que ya no vale.
+    enlace: 'Ese enlace ha caducado o ya se ha usado. Si querías cambiar la contraseña, pide otro con «¿Olvidaste tu contraseña?». Si estabas confirmando tu cuenta, prueba a entrar.'
   };
   if (googleErrors[params.get('error')]) {
     const el = document.getElementById('googleError');

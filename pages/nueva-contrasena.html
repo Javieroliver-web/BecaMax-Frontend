@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contraseña nueva · BecaMax</title>
+  <meta name="robots" content="noindex">
+  <!-- Aquí lleva el enlace del correo de «¿Olvidaste tu contraseña?».
+       Es pública (tests/navegacion.test.js): se abre desde el correo. -->
+  <script src="/js/enlace-recuperacion.js"></script>
+  <link rel="icon" type="image/png" href="/img/logo.png">
+  <script src="/js/error-reporter.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='light'){document.documentElement.classList.add('light-mode');document.body.classList.add('light-mode');}</script>
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <img src="/img/logo.png" alt="BecaMax" class="logo-img" style="height:32px;width:32px;border-radius:6px;object-fit:cover;">
+      <span class="logo-text font-heading">BecaMax</span>
+    </a>
+  </div>
+</header>
+
+<main id="main-content" style="max-width:480px;margin:80px auto;padding:0 24px 80px;">
+  <div class="auth-card" style="max-width:100%;">
+    <h1 class="font-heading" id="nuevaTitulo" style="font-size:1.6rem;margin-bottom:8px;">Pon una contraseña nueva</h1>
+    <p id="nuevaTexto" role="status" style="color:var(--text-secondary);line-height:1.7;margin-bottom:24px;">
+      Escríbela dos veces. En cuanto la guardes entrarás en tu cuenta.
+    </p>
+    <form id="formNueva">
+      <div class="form-group">
+        <label for="nuevaPassword">Contraseña nueva</label>
+        <div class="password-wrapper">
+          <input type="password" class="form-input" id="nuevaPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required minlength="8">
+          <button type="button" class="btn-eye" onclick="togglePass('nuevaPassword',this)" aria-label="Mostrar contraseña"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="nuevaPasswordRepetida">Repite la contraseña</label>
+        <div class="password-wrapper">
+          <input type="password" class="form-input" id="nuevaPasswordRepetida" placeholder="La misma de arriba" autocomplete="new-password" required minlength="8">
+          <button type="button" class="btn-eye" onclick="togglePass('nuevaPasswordRepetida',this)" aria-label="Mostrar contraseña"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="form-error" id="nuevaError" role="alert" style="margin-bottom:12px;"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="btnNueva">Guardar contraseña</button>
+    </form>
+    <a href="/pages/auth" class="btn btn-primary btn-full" id="nuevaSeguir" hidden>Ir a iniciar sesión</a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">Beca<span>Max</span></div>
+    <nav class="footer-links">
+      <a href="/">Inicio</a>
+      <a href="/pages/legal/privacidad">Privacidad</a>
+      <a href="/pages/legal/aviso-legal">Aviso legal</a>
+    </nav>
+  </div>
+  <div class="footer-copy">© 2026 Francisco Javier Párraga Oliver · Todos los derechos reservados</div>
+</footer>
+
+<script src="/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/supabase.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/cookies.js"></script>
+<script src="/js/nueva-contrasena.js"></script>
+</body>
+</html>

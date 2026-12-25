@@ -325,7 +325,7 @@ async function handleForgotPassword(e) {
     const { error } = await AuthAPI.resetPasswordForEmail(email, { captchaToken });
     resetCaptcha('turnstile-login');
     if (error) showToast('Error: ' + tradError(error.message), 'error');
-    else showToast('Email de recuperación enviado', 'success');
+    else showToast('Si ese correo tiene cuenta, te llegará un enlace para poner una contraseña nueva.', 'success');
   } catch (err) {
     // Nunca fallar en silencio: si algo inesperado revienta aquí, el
     // usuario debe ver algo, no que el botón "no responda".
@@ -548,6 +548,7 @@ function tradError(msg) {
   if (msg.includes('Invalid login credentials')) return 'Email o contraseña incorrectos.';
   if (msg.includes('Email not confirmed'))       return 'Confirma tu email antes de entrar.';
   if (msg.includes('User already registered'))   return 'Este email ya tiene cuenta. Inicia sesión.';
+  if (msg.includes('password should be different')) return 'La contraseña nueva tiene que ser distinta de la que tenías.';
   if (msg.includes('Password should'))            return 'La contraseña debe tener al menos 8 caracteres.';
   if (msg.includes('security purposes'))          return 'Por seguridad, espera unos segundos antes de volver a intentarlo.';
   if (msg.toLowerCase().includes('captcha'))      return 'Verificación de seguridad no válida, recarga la página e inténtalo de nuevo.';

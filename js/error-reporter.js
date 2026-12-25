@@ -25,7 +25,9 @@
         sent++;
 
         data.site = SITE;
-        data.page = location.href;
+        // Sin lo que va detrás de la «#»: los enlaces de los correos de Supabase
+        // llevan ahí el token de la sesión.
+        data.page = String(location.href).split('#')[0];
         try {
             navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(data)], { type: 'text/plain' }));
         } catch (e) { /* nunca romper la web por avisar de un error */ }

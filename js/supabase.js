@@ -104,6 +104,12 @@ const AuthAPI = {
   resetPasswordForEmail(email, options) {
     return _authPost('/auth/forgot-password', { email, captchaToken: options?.captchaToken });
   },
+  // Con el token del enlace del correo (js/nueva-contrasena.js).
+  async nuevaContrasena({ accessToken, refreshToken, password }) {
+    const result = await _authPost('/auth/nueva-contrasena', { access_token: accessToken, refresh_token: refreshToken, password });
+    _invalidateSession();
+    return result;
+  },
   async signOut() {
     const result = await _authPost('/auth/logout');
     _invalidateSession();
