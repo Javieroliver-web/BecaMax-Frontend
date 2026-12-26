@@ -84,6 +84,7 @@ async function cargarPerfilInterno() {
     document.getElementById('perfProvincia').value = data.provincia || '';
     document.getElementById('perfCurso').value = data.curso_actual || '';
     document.getElementById('perfCentro').value = data.centro_educativo || '';
+    document.getElementById('seccionRecomendacion').hidden = !data.fecha_nacimiento && data.renta_familiar_anual == null;
     document.getElementById('perfFechaNacimiento').value = data.fecha_nacimiento || '';
     document.getElementById('perfRenta').value = data.renta_familiar_anual ?? '';
 
@@ -207,7 +208,7 @@ async function guardarDatosRecomendacion(e) {
     showToast('Error al guardar estos datos.', 'error');
   } else {
     PerfilAPI.invalidate();
-    showToast('Datos guardados. Los usaremos con las becas que pidan una edad o una renta.', 'success');
+    showToast('Datos guardados.', 'success');
   }
 }
 

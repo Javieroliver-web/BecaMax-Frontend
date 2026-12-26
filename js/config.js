@@ -23,6 +23,11 @@ const CONFIG = {
   // el formulario respondería «todavía no está disponible».
   BOLETIN_ACTIVO: false,
 
+  // «Continuar con Google» necesita el proveedor de Google encendido en
+  // Supabase (Authentication → Sign In / Providers). Hasta entonces no se ofrece:
+  // el botón acababa en una página de error.
+  GOOGLE_ACTIVO: false,
+
   // Sitekey pública de hCaptcha (sustituye a Cloudflare Turnstile). No es
   // secreta -- se sirve tal cual en el HTML -- pero hay que registrar aquí
   // la real desde el dashboard de hCaptcha antes de desplegar.

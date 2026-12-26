@@ -103,3 +103,15 @@ test('sin anuncios activados, a quien lleva bloqueador no se le pide que lo quit
 test('el día que haya anuncios, el aviso del bloqueador vuelve a salir', () => {
   assert.strictEqual(visitaConBloqueador({ activados: true }), 1);
 });
+
+test('los huecos de las páginas llevan aria-hidden, que es lo que mira el aviso del bloqueador, y su comentario lo dice', () => {
+  for (const p of ['index.html', 'pages/dashboard.html', 'pages/beca-detalle.html']) {
+    const html = leer(p);
+    assert.match(html, /class="[^"]*ad-container"[^>]*display:none[^>]*aria-hidden="true">\s*(?:<[^>]*>\s*)*<ins class="adsbygoogle/, p);
+    assert.match(html, /Quitar el "display:none"\s+y el "aria-hidden"/, p);
+  }
+});
+
+test('la tarjeta de financiación empieza escondida: si no, la portada da un salto al cargar', () => {
+  assert.match(leer('index.html'), /<div class="stat"[^>]* hidden>\s*<div class="stat-value font-heading" id="statFinanciacion"/);
+});
