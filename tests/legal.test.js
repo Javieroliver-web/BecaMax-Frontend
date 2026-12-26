@@ -74,8 +74,9 @@ function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
     // Las piezas del banner existen (sus id empiezan por "cookies"); los
     // scripts de terceros, no: así cookies.js decide si inyectarlos.
     getElementById: (id) => (id.startsWith('cookies') ? elemento(id) : null),
-    querySelector: (sel) => (sel === 'ins.adsbygoogle' ? {} : null),
-    querySelectorAll: () => [],
+    querySelector: () => null,
+    // Un hueco de anuncio a la vista (los escondidos, en anuncios.test.js).
+    querySelectorAll: (sel) => (sel.startsWith('ins.adsbygoogle') ? [{ offsetWidth: 728, dataset: {} }] : []),
     addEventListener() {},
   };
   const ventana = {
@@ -88,6 +89,7 @@ function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
     document: documento,
     setTimeout: () => 0,
     requestAnimationFrame: () => 0,
+    ResizeObserver: class { constructor(avisar) { this.avisar = avisar; } observe(target) { this.avisar([{ target }]); } unobserve() {} },
     CONFIG: { API_URL: 'https://backend.example/api' },
     crypto: { randomUUID: () => 'uuid-nuevo' },
     fetch: (url, init) => { enviados.push({ url, init }); return Promise.resolve({ ok: true }); },
