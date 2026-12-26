@@ -79,3 +79,27 @@ test('ninguna página pide el anuncio por su cuenta: eso lo hace cookies.js', ()
   assert.ok(htmls.length > 10);
   for (const f of htmls) assert.doesNotMatch(leer(f), /adsbygoogle[^;\n]*\.push\(/, f);
 });
+
+/** Una visita con bloqueador de anuncios. `activados`: si la página tiene algún hueco de anuncio sin esconder. */
+function visitaConBloqueador({ activados }) {
+  const avisos = [];
+  let revisar;
+  const hueco = { closest: (sel) => (sel === '[aria-hidden="true"]' && !activados ? {} : null) };
+  const document = {
+    body: { appendChild: (e) => { if (e.id === 'adblock-overlay') avisos.push(e); }, contains: () => false },
+    createElement: () => ({ style: {}, setAttribute() {}, classList: { add() {} } }),
+    getElementById: () => (avisos.length ? { addEventListener() {} } : null),
+    querySelectorAll: () => [hueco],
+  };
+  vm.runInNewContext(leer('js/adblock.js'), { document, window: {}, setTimeout: (f) => { revisar = f; } });
+  revisar();
+  return avisos.length;
+}
+
+test('sin anuncios activados, a quien lleva bloqueador no se le pide que lo quite', () => {
+  assert.strictEqual(visitaConBloqueador({ activados: false }), 0);
+});
+
+test('el día que haya anuncios, el aviso del bloqueador vuelve a salir', () => {
+  assert.strictEqual(visitaConBloqueador({ activados: true }), 1);
+});

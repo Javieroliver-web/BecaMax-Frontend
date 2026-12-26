@@ -20,8 +20,20 @@
   ].join(';');
   document.body ? document.body.appendChild(bait) : document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(bait); });
 
+  // Los huecos van con aria-hidden hasta que haya anuncios (README). Mientras
+  // tanto no se le pide a nadie que quite su bloqueador.
+  function hayAnuncios() {
+    return Array.prototype.some.call(document.querySelectorAll('.adsbygoogle'), function (hueco) {
+      return !hueco.closest('[aria-hidden="true"]');
+    });
+  }
+
   // --- Comprobar tras un pequeño delay (los adblockers necesitan un tick) ---
   function checkAdBlock() {
+    if (!hayAnuncios()) {
+      if (bait.parentNode) bait.parentNode.removeChild(bait);
+      return;
+    }
     var detected = false;
 
     if (!bait || !document.body.contains(bait)) {
