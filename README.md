@@ -83,9 +83,9 @@ No hacen falta dependencias.
 
 La web se publica desde `main`. Primero la API y después la web, porque la web usa rutas que la API antigua no tiene (contraseña nueva, eliminar la cuenta):
 
-1. En Supabase, los SQL que piden los README y los commits de `Backend-BecaMax`.
+1. En Supabase, estos SQL de `Backend-BecaMax/supabase`, y ningún otro (los demás son para una base nueva, y `seed_becas.sql` vacía la tabla de becas): `boletin_setup.sql` si no se ha ejecutado nunca, `delete_account_setup.sql`, `storage_avatars_setup.sql` y `alertas_avisos_setup.sql`. Si quieres borrar las visitas viejas, que guardaban la IP, también `borrar_visitas_antiguas.sql`.
 2. La API (`Backend-BecaMax`, rama `master`).
-3. Una vista previa de la web en Vercel (sale sola al subir una rama que no sea `main`). Abre `/api/ping` en esa vista previa desde el wifi y desde los datos del móvil: el campo `ip` tiene que ser distinto en cada una. Si sale siempre la misma, es la de Vercel, y todos los visitantes compartirían el límite de peticiones: no publiques la web hasta arreglarlo.
+3. Una vista previa de la web en Vercel (sale sola al subir una rama que no sea `main`). Abre `/api/ping` en esa vista previa desde el wifi y desde los datos del móvil (si te pide entrar en Vercel, entra también en el móvil): el campo `ip` tiene que ser distinto en cada una. Si sale siempre la misma, es la de Vercel, y todos los visitantes compartirían el límite de peticiones: no publiques la web hasta arreglarlo.
 4. La rama, fusionada en `main`.
 
 ---
