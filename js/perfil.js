@@ -207,7 +207,7 @@ async function guardarDatosRecomendacion(e) {
     showToast('Error al guardar estos datos.', 'error');
   } else {
     PerfilAPI.invalidate();
-    showToast('Datos guardados. Tus recomendaciones son ahora más precisas.', 'success');
+    showToast('Datos guardados. Los usaremos con las becas que pidan una edad o una renta.', 'success');
   }
 }
 

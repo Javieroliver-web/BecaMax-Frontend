@@ -72,7 +72,7 @@ function iniciarContadorRateLimit(seconds, errEl, btn) {
 }
 
 // ---- hCaptcha helpers -----------------------------------------
-// Sustituye a Cloudflare Turnstile (ver tareas_pendientes_becamax.txt):
+// Sustituye a Cloudflare Turnstile:
 // una extensión del navegador del admin inyectaba una CSP trusted-types
 // que rompía el widget de Turnstile en cualquier sitio, no solo BecaMax.
 // hCaptcha se renderiza explícitamente (no por auto-render vía clase HTML)

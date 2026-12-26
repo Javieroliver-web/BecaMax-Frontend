@@ -41,3 +41,18 @@ test('las páginas legales cuentan lo que hay: sin Vercel Analytics, con DiceBea
   }
   assert.match(privacidad, /DiceBear/);
 });
+
+test('nadie promete avisos ni becas filtradas por edad o renta que hoy no se dan', () => {
+  assert.doesNotMatch(leer('pages/auth.html'), /Solo te avisaremos/);
+  assert.match(leer('pages/auth.html'), /todavía no mandamos avisos/i);
+  assert.doesNotMatch(leer('pages/perfil.html'), /solo te recomendaremos las que realmente puedes solicitar/);
+  assert.doesNotMatch(leer('js/perfil.js'), /ahora más precisas/);
+});
+
+test('la privacidad cuenta quién recibe la IP y qué queda del registro antiguo de visitas', () => {
+  const privacidad = leer('pages/legal/privacidad.html');
+  assert.match(privacidad, /Upstash/);
+  assert.match(privacidad, /Registro antiguo de visitas/);
+  assert.doesNotMatch(privacidad, /Utilizamos Resend para enviarte/);
+  assert.match(leer('pages/legal/cookies.html'), /becamax_pase_navegacion/);
+});

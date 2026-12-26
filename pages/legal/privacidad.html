@@ -70,7 +70,7 @@
         <h2 class="font-heading" style="font-size:1.1rem;color:var(--text-primary);margin-bottom:10px;">3. Finalidad del tratamiento</h2>
         <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
           <li>Prestar el servicio de búsqueda y alertas de becas.</li>
-          <li>Enviarte notificaciones por email sobre nuevas becas que coincidan con tus alertas (solo si has dado tu consentimiento).</li>
+          <li>Enviarte notificaciones por email sobre nuevas becas que coincidan con tus alertas, cuando pongamos en marcha los avisos (solo si has dado tu consentimiento).</li>
           <li>Enviarte el boletín semanal de becas nuevas y plazos que cierran, solo si te suscribes y confirmas tu email.</li>
           <li>Mejorar y optimizar la plataforma.</li>
           <li>Mostrar publicidad de Google AdSense, si algún día activamos los anuncios. Ahora mismo no hay ninguno.</li>
@@ -100,7 +100,8 @@
           <li><strong style="color:var(--text-primary)">Google (inicio de sesión):</strong> Si eliges "Continuar con Google", Google nos comunica tu nombre, tu email y tu foto de perfil para crear o identificar tu cuenta. No recibimos tu contraseña de Google ni accedemos a ningún otro dato de tu cuenta. Es opcional: puedes registrarte solo con tu email.</li>
           <li><strong style="color:var(--text-primary)">Vercel:</strong> Nuestro proveedor de hosting (Vercel Inc., Estados Unidos). Recibe los datos técnicos de cada visita (como tu IP) al servir la web.</li>
           <li><strong style="color:var(--text-primary)">hCaptcha:</strong> Usamos el captcha de hCaptcha en los formularios de acceso, registro, recuperación de contraseña y alta en el boletín para evitar registros automatizados y ataques. Procesa datos técnicos del dispositivo (no rastrea con fines publicitarios).</li>
-          <li><strong style="color:var(--text-primary)">Resend:</strong> Utilizamos Resend para enviarte el correo de alertas de becas cuando activas una alerta, y el boletín semanal y su correo de confirmación si te suscribes. Recibe tu email y el contenido del mensaje únicamente para poder entregarlo.</li>
+          <li><strong style="color:var(--text-primary)">Resend:</strong> Todavía no mandamos avisos ni boletín. Cuando los pongamos en marcha, Resend enviará el correo de las alertas que tengas activas y, si te suscribes, el boletín semanal y su correo de confirmación. Recibirá tu email y el contenido del mensaje únicamente para poder entregarlo.</li>
+          <li><strong style="color:var(--text-primary)">Upstash:</strong> Para frenar abusos y ataques, contamos cuántas peticiones llegan de cada IP. Upstash (Upstash Inc., Estados Unidos) guarda ese contador con tu IP, el tipo de navegador y, cuando inicias sesión o te registras, una huella del correo que escribes, nunca el correo. Se borra solo en menos de una hora.</li>
           <li><strong style="color:var(--text-primary)">DiceBear:</strong> Los avatares dibujados que puedes elegir en tu perfil se piden a api.dicebear.com cada vez que se muestran, así que ese servicio recibe tu IP. Si subes tu propia foto, se carga desde Supabase.</li>
           <li><strong style="color:var(--text-primary)">Informes de errores (Vercel y Discord):</strong> Si la web falla en tu navegador, se envía un aviso técnico (mensaje de error, página y navegador, sin datos que te identifiquen) a un canal privado de Discord para poder arreglarlo. Los fallos del servidor se avisan igual.</li>
           <li><strong style="color:var(--text-primary)">Cloudflare:</strong> Solo si activamos Cloudflare Web Analytics (Cloudflare Inc., Estados Unidos): recibe los datos técnicos de cada visita para darnos estadísticas agregadas, sin cookies y sin crear un perfil tuyo (ver sección 2).</li>
@@ -113,7 +114,8 @@
         <p>Algunos de los proveedores anteriores tratan datos fuera del Espacio Económico Europeo (EEE), principalmente en Estados Unidos:</p>
         <ul style="padding-left:20px;margin-top:10px;display:flex;flex-direction:column;gap:8px;">
           <li><strong style="color:var(--text-primary)">Google (inicio de sesión y AdSense), Vercel, Cloudflare y Discord:</strong> transferencia amparada por el marco de adecuación UE-EE. UU. (EU-US Data Privacy Framework).</li>
-          <li><strong style="color:var(--text-primary)">Resend</strong> y <strong style="color:var(--text-primary)">hCaptcha</strong>: transferencia amparada por Cláusulas Contractuales Tipo (CCT) de la Comisión Europea, incluidas en sus condiciones de servicio.</li>        </ul>
+          <li><strong style="color:var(--text-primary)">Resend</strong> y <strong style="color:var(--text-primary)">hCaptcha</strong>: transferencia amparada por Cláusulas Contractuales Tipo (CCT) de la Comisión Europea, incluidas en sus condiciones de servicio.</li>
+          <li><strong style="color:var(--text-primary)">Upstash</strong>: transferencia amparada por el marco de adecuación UE-EE. UU. y, si dejara de valer, por Cláusulas Contractuales Tipo, según sus condiciones de servicio.</li>        </ul>
         <p style="margin-top:10px;">Los datos de tu cuenta y tu perfil se guardan en Supabase, en servidores de la Unión Europea (Irlanda).</p>
       </section>
 
@@ -126,6 +128,7 @@
         <h2 class="font-heading" style="font-size:1.1rem;color:var(--text-primary);margin-bottom:10px;">8. Conservación de datos</h2>
         <p>Conservamos tus datos mientras mantengas una cuenta activa. Si eliminas tu cuenta, tus datos serán suprimidos en un plazo máximo de 30 días.</p>
         <p style="margin-top:10px;">Boletín: si no confirmas tu email, lo borramos a los 7 días. Si te das de baja, borramos tu email y la prueba del consentimiento en ese momento.</p>
+        <p style="margin-top:10px;">Registro antiguo de visitas: hasta septiembre de 2026, a quien aceptaba la categoría Análisis le apuntábamos la visita con su IP, su ciudad y su tipo de dispositivo. Ya no lo hacemos. Los registros de entonces se conservan y solo los ve la administración. Si quieres que borremos los tuyos, escríbenos.</p>
       </section>
 
     </div>
