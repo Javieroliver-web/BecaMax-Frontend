@@ -56,10 +56,11 @@ test('se pueden descargar los datos propios desde Configuración (arts. 15 y 20 
 // Un consentimiento vigente: versión actual de la política y fecha de hoy.
 const vigente = (prefs) => ({ ...prefs, version: '2026-12', fecha: new Date().toISOString(), id: 'id-del-navegador' });
 
-function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
+function cargarCookies(consentimientoGuardado, { tokenCloudflare = '', pagina = '/index.html' } = {}) {
   const almacen = new Map(consentimientoGuardado ? [['becamax_cookies_consent', JSON.stringify(consentimientoGuardado)]] : []);
   const inyectados = [];
   const enviados = [];
+  const puestos = [];
   const elemento = (tag) => ({
     tag, attrs: {}, style: {}, set innerHTML(v) { this._html = v; },
     setAttribute(k, v) { this.attrs[k] = v; }, appendChild() {}, addEventListener() {},
@@ -69,7 +70,7 @@ function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
   });
   const documento = {
     head: { appendChild: (s) => inyectados.push(s.src) },
-    body: { appendChild() {} },
+    body: { appendChild: (e) => puestos.push(e) },
     createElement: elemento,
     // Las piezas del banner existen (sus id empiezan por "cookies"); los
     // scripts de terceros, no: así cookies.js decide si inyectarlos.
@@ -85,7 +86,7 @@ function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
       setItem: (k, v) => almacen.set(k, String(v)),
       removeItem: (k) => almacen.delete(k),
     },
-    location: { hostname: 'becamax.vercel.app', pathname: '/index.html', reload() { ventana.recargada = true; } },
+    location: { hostname: 'becamax.vercel.app', pathname: pagina, reload() { ventana.recargada = true; } },
     document: documento,
     setTimeout: () => 0,
     requestAnimationFrame: () => 0,
@@ -99,7 +100,7 @@ function cargarCookies(consentimientoGuardado, { tokenCloudflare = '' } = {}) {
   const codigo = fs.readFileSync(path.join(RAIZ, 'js', 'cookies.js'), 'utf8')
     .replace("CF_ANALYTICS_TOKEN: ''", `CF_ANALYTICS_TOKEN: '${tokenCloudflare}'`);
   vm.runInContext(codigo, contexto);
-  return { ventana, inyectados, almacen, enviados };
+  return { ventana, inyectados, almacen, enviados, puestos };
 }
 
 test('sin consentimiento no se carga nada de terceros', () => {
@@ -118,6 +119,16 @@ test('aceptar Análisis no carga scripts de terceros; Marketing, solo los anunci
   const conAnuncios = cargarCookies(vigente({ analisis: false, marketing: true })).inyectados;
   assert.strictEqual(conAnuncios.length, 1);
   assert.match(conAnuncios[0], /pagead2\.googlesyndication\.com/);
+});
+
+test('el aviso de cookies enlaza a la política desde cualquier página, también desde las legales', () => {
+  for (const pagina of ['/', '/index.html', '/pages/faq', '/pages/legal/cookies', '/pages/legal/privacidad']) {
+    const aviso = cargarCookies(null, { pagina }).puestos.map((e) => e._html || '').join('');
+    const enlace = /href="([^"]*cookies[^"]*)"/.exec(aviso)?.[1];
+    assert.ok(enlace, `${pagina}: el aviso no enlaza a la política`);
+    const destino = new URL(enlace, `https://becamax.vercel.app${pagina}`).pathname;
+    assert.ok(fs.existsSync(path.join(RAIZ, destino.replace(/(\.html)?$/, '.html'))), `${pagina} lleva a ${destino}, que no existe`);
+  }
 });
 
 test('la analítica de Cloudflare, sin cookies, se carga siempre que haya token, con o sin consentimiento', () => {

@@ -167,7 +167,7 @@ window.BecaMaxConsent = {
         <span class="cookies-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 9.54 13.15c-.42.16-.88.25-1.35.25a4 4 0 0 1-4-4c0-.3.03-.6.1-.88A3.5 3.5 0 0 1 13 6.5c0-.6-.15-1.16-.4-1.66A9.96 9.96 0 0 0 12 2z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="9" r="1"/><circle cx="9" cy="14" r=".5"/></svg></span>
         <div>
           <strong>Usamos cookies</strong>
-          <p>Usamos almacenamiento necesario para el funcionamiento del sitio y, si lo permites, análisis de uso y personalización de anuncios. Elige qué permitir o consulta nuestra <a href="${_cookiesUrl()}" style="color:var(--primary-light);text-decoration:underline;">política de cookies</a>.</p>
+          <p>Usamos almacenamiento necesario para el funcionamiento del sitio y, si lo permites, análisis de uso y personalización de anuncios. Elige qué permitir o consulta nuestra <a href="/pages/legal/cookies.html" style="color:var(--primary-light);text-decoration:underline;">política de cookies</a>.</p>
         </div>
       </div>
       <div class="cookies-actions">
@@ -237,10 +237,5 @@ window.BecaMaxConsent = {
     el.classList.remove('visible');
     el.classList.add('hiding');
     setTimeout(() => el.remove(), 400);
-  }
-
-  function _cookiesUrl() {
-    const isPages = window.location.pathname.includes('/pages/');
-    return isPages ? 'legal/cookies.html' : 'pages/legal/cookies.html';
   }
 })();
