@@ -138,3 +138,24 @@ test('cada página que usa las cuentas comunes las carga antes', () => {
     assert.ok(i > 0 && i < html.indexOf(despues), p);
   }
 });
+
+test('los plazos salen bien aunque el navegador escriba «en-CA» con barras (iOS 17.0 a 17.3)', () => {
+  class FormatoRaro extends Intl.DateTimeFormat {
+    constructor(idioma, opciones) { super(idioma === 'en-CA' ? 'en-US' : idioma, opciones); }
+  }
+  const c = cargar([COMUN], { ahora: '2026-12-24T10:00:00', extra: { Intl: { DateTimeFormat: FormatoRaro } } });
+  assert.strictEqual(c.hoyEnEspana(), '2026-12-24');
+  assert.strictEqual(c.diasRestantes('2026-12-31'), 7);
+});
+
+test('la cifra de financiación solo cuenta las abiertas, y se esconde si ninguna dice su importe', () => {
+  const c = cargar([COMUN, 'js/app.js'], { ahora: '2026-12-24T10:00:00' });
+  const importe = (max) => ({ importe: { min: 1, max } });
+  c.fijarBecas([beca(1, '2026-06-01', importe(30000)), beca(2, '2027-01-15')]);
+  c.actualizarStats();
+  assert.strictEqual(c.el('statFinanciacion').parentElement.hidden, true, 'la de 30.000 € está cerrada');
+  c.fijarBecas([beca(1, '2026-06-01', importe(30000)), beca(2, '2027-01-15', importe(6000))]);
+  c.actualizarStats();
+  assert.strictEqual(c.el('statFinanciacion').parentElement.hidden, false);
+  assert.match(c.el('statFinanciacion').textContent, /^6\.?000 €$/);
+});

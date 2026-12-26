@@ -6,8 +6,11 @@
 // ============================================================
 
 // 'YYYY-MM-DD' de hoy en España: los plazos son de aquí, mire quien mire.
+// Por partes: en iOS 17.0 a 17.3 el formato «en-CA» no sale como AAAA-MM-DD.
 function hoyEnEspana() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+  const partes = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const p = Object.fromEntries(partes.map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 // [año, mes, día] de una fecha guardada, o null si no se entiende.
