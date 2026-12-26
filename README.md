@@ -81,7 +81,12 @@ No hacen falta dependencias.
 
 ## Publicar
 
-Primero la API y después la web: la web usa rutas que la API antigua no tiene (contraseña nueva, eliminar la cuenta). Antes de la API, los SQL que piden los README y los commits de `Backend-BecaMax`.
+La web se publica desde `main`. Primero la API y después la web, porque la web usa rutas que la API antigua no tiene (contraseña nueva, eliminar la cuenta):
+
+1. En Supabase, los SQL que piden los README y los commits de `Backend-BecaMax`.
+2. La API (`Backend-BecaMax`, rama `master`).
+3. Una vista previa de la web en Vercel (sale sola al subir una rama que no sea `main`). Abre `/api/ping` en esa vista previa desde el wifi y desde los datos del móvil: el campo `ip` tiene que ser distinto en cada una. Si sale siempre la misma, es la de Vercel, y todos los visitantes compartirían el límite de peticiones: no publiques la web hasta arreglarlo.
+4. La rama, fusionada en `main`.
 
 ---
 
