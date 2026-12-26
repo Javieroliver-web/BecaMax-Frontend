@@ -100,6 +100,8 @@ La web se publica desde `main`. Primero la API y después la web, porque la web 
 
 Activado en `index.html`, pero **no solicitar la revisión todavía**: el sitio corre en `becamax.vercel.app`, un subdominio compartido propiedad de Vercel, y AdSense rechaza automáticamente ese tipo de dominio por no poder verificar la propiedad (pasa igual con `*.github.io`, `*.netlify.app`, etc.) — es un bloqueo estructural, no de contenido. Hace falta comprar un dominio propio y conectarlo primero (ver `tareas_pendientes_becamax.txt` para el detalle y los pasos de migración).
 
+Los huecos de anuncio están escondidos (`display:none`) y así no se pide nada a Google. Cuando se apruebe: quitarles el `display:none` y el `aria-hidden`, poner el `data-ad-slot` real en `pages/dashboard.html` y `pages/beca-detalle.html` (hoy llevan ceros) y mirar en la consola que la política de seguridad de `vercel.json` no bloquee nada. Del resto se encarga `js/cookies.js`: pide un anuncio por cada hueco que se ve, solo a quien acepta Marketing.
+
 ---
 
 ## Roadmap

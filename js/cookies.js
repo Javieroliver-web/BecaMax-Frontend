@@ -71,13 +71,32 @@ window.BecaMaxConsent = {
     if (prefs.marketing) this.unlockAds();
   },
 
+  // Pide un anuncio por cada hueco QUE SE VE. Los huecos están escondidos hasta
+  // que Google apruebe AdSense, y uno escondido mide 0 de ancho: cada visita que
+  // aceptaba las cookies daba dos errores y Google recibía su IP sin enseñarle
+  // nada (26/12/2026). Al quitarles el "display:none" se rellenan solos, también
+  // donde aparecen más tarde (beca-detalle.html).
   unlockAds() {
-    if (!this.hasAdsConsent()) return;
-    // La librería de AdSense se descarga SOLO con consentimiento de
-    // Marketing: con la etiqueta fija de antes, Google recibía la IP del
-    // visitante al abrir la página aunque los anuncios estuvieran en pausa
-    // (revisión legal del 24/09/2026). Solo en las páginas con huecos.
-    if (document.querySelector('ins.adsbygoogle') && !document.getElementById('adsenseScript')) {
+    if (!this.hasAdsConsent() || !window.ResizeObserver) return;
+    const mirador = new window.ResizeObserver((cambios) => {
+      cambios.forEach(({ target }) => {
+        if (!target.offsetWidth) return;
+        mirador.unobserve(target);
+        this.pedirAnuncio();
+      });
+    });
+    document.querySelectorAll('ins.adsbygoogle:not([data-pedido])').forEach((hueco) => {
+      hueco.dataset.pedido = '1';
+      mirador.observe(hueco);
+    });
+  },
+
+  pedirAnuncio() {
+    // La librería de AdSense se descarga SOLO con consentimiento de Marketing:
+    // con la etiqueta fija de antes, Google recibía la IP del visitante al abrir
+    // la página aunque los anuncios estuvieran en pausa (revisión legal del
+    // 24/09/2026).
+    if (!document.getElementById('adsenseScript')) {
       const s = document.createElement('script');
       s.id = 'adsenseScript';
       s.async = true;
@@ -87,9 +106,7 @@ window.BecaMaxConsent = {
     }
     window.adsbygoogle = window.adsbygoogle || [];
     window.adsbygoogle.pauseAdRequests = 0;
-    document.querySelectorAll('ins.adsbygoogle:not([data-ad-status])').forEach(() => {
-      try { window.adsbygoogle.push({}); } catch (e) { /* noop */ }
-    });
+    try { window.adsbygoogle.push({}); } catch (e) { /* noop */ }
   },
 
   // Analítica de Cloudflare (Web Analytics): no usa cookies ni guarda nada en
