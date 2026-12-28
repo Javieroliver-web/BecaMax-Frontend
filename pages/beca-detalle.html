@@ -7,6 +7,7 @@
   <meta name="description" content="Consulta todos los detalles, requisitos e importe de esta beca en BecaMax.">
   <link rel="icon" type="image/png" href="../img/logo.png">
   <script src="/js/error-reporter.js"></script>
+  <link rel="preload" href="/css/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/styles.css">
   <!-- Google AdSense -->
   <!-- Los anuncios arrancan PAUSADOS por defecto (RGPD): solo se activan cuando
@@ -58,6 +59,7 @@
         ← Volver al buscador
       </a>
 
+      <p id="avisoReserva" role="status" hidden style="margin-bottom:16px;padding:14px 16px;border:1px solid var(--warning);border-radius:12px;color:var(--text-primary);line-height:1.6;">Ahora mismo no podemos consultar los datos al día. Esta ficha es de una lista de ejemplo y puede estar anticuada: míralo en la web oficial.</p>
       <header class="detail-header">
         <div id="detailBadges" class="card-badges" style="margin-bottom:12px;"></div>
         <h1 class="detail-title" id="becaNombre">Cargando beca...</h1>
@@ -128,8 +130,9 @@
   <!-- State: Error -->
   <div id="errorState" style="display:none;text-align:center;padding:100px 24px;">
     <div style="font-size:4rem;margin-bottom:20px;"></div>
-    <h2 style="margin-bottom:10px;color:var(--text-primary);">Beca no encontrada</h2>
-    <p style="color:var(--text-muted);margin-bottom:24px;">Parece que el enlace es incorrecto o la beca ya no está disponible.</p>
+    <h2 id="errorTitulo" style="margin-bottom:10px;color:var(--text-primary);">Beca no encontrada</h2>
+    <p id="errorTexto" style="color:var(--text-muted);margin-bottom:24px;">Parece que el enlace es incorrecto o la beca ya no está disponible.</p>
+    <button type="button" id="btnReintentar" class="btn btn-secondary" style="margin:0 6px 12px;" onclick="location.reload()" hidden>Probar otra vez</button>
     <a href="../index.html" class="btn btn-primary">← Volver al buscador</a>
   </div>
 
@@ -296,7 +299,14 @@
       setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
     }
 
-    function mostrarError() {
+    // Con la base de datos caída la beca puede existir: no se dice que no.
+    function mostrarError(motivo = 'no-existe') {
+      if (motivo === 'caida') {
+        document.title = 'Ahora mismo no podemos consultar esta beca · BecaMax';
+        document.getElementById('errorTitulo').textContent = 'Ahora mismo no podemos consultar esta beca';
+        document.getElementById('errorTexto').textContent = 'No es culpa del enlace: la web no consigue leer los datos. Prueba dentro de un rato.';
+        document.getElementById('btnReintentar').hidden = false;
+      }
       document.body.classList.remove('loading-state');
       document.getElementById('loadingOverlay').style.display = 'none';
       document.getElementById('errorState').style.display     = 'block';
@@ -304,27 +314,11 @@
 
     // ── Carga de datos ───────────────────────────────────────────
     async function cargarBeca(id) {
-      try {
-        // 1. Intentar la API del backend primero
-        const res = await fetch(`${API_URL}/becas/${encodeURIComponent(id)}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.status === 'success' && json.data) {
-            renderBeca(json.data);
-            return;
-          }
-        }
-        throw new Error('API sin datos');
-      } catch (apiErr) {
-        // 2. Fallback: buscar en el array estático local
-        console.warn('[BecaMax] Fallback a datos estáticos para beca-detalle:', apiErr.message);
-        if (typeof BECAS_ESTATICAS !== 'undefined') {
-          const idNum = parseInt(id);
-          const beca  = BECAS_ESTATICAS.find(b => b.id === idNum || String(b.id) === String(id));
-          if (beca) { renderBeca(beca); return; }
-        }
-        mostrarError();
-      }
+      const reserva = typeof BECAS_ESTATICAS !== 'undefined' ? BECAS_ESTATICAS : [];
+      const { beca, esReserva, error } = await buscarBeca(API_URL, id, reserva);
+      if (error) { mostrarError(error); return; }
+      document.getElementById('avisoReserva').hidden = !esReserva;
+      renderBeca(beca);
     }
 
     // ── Init ─────────────────────────────────────────────────────

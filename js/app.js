@@ -40,7 +40,11 @@ function debounce(func, wait) {
 // URL del backend obtenida de config.js
 const API_URL = CONFIG.API_URL;
 
+let ultimaCarga = 0;
+
 async function cargarBecas() {
+  // Si se cambia un filtro antes de que conteste el anterior, solo vale el último.
+  const carga = ++ultimaCarga;
   const grid = document.getElementById('becasGrid');
   if (grid) {
     // Render skeletons
@@ -75,20 +79,17 @@ async function cargarBecas() {
     if (filtrosActivos.edad !== null)  params.set('edad',  filtrosActivos.edad);
     if (filtrosActivos.renta !== null) params.set('renta', filtrosActivos.renta);
     params.set('orden', ordenActual);
-    params.set('limit', '100');
 
-    const response = await fetch(`${API_URL}/becas?${params.toString()}`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-    const result = await response.json();
-    BECAS = result.data || [];
+    const { becas, fuente } = await pedirTodasLasBecas(API_URL, params);
+    if (carga !== ultimaCarga) return;
+    BECAS = becas;
 
     // Indicar en consola si estamos usando datos estáticos o Supabase
-    avisarReserva(result.meta?.fuente === 'estatico');
-    if (result.meta?.fuente === 'estatico') {
+    avisarReserva(fuente === 'estatico');
+    if (fuente === 'estatico') {
       console.info('[BecaMax] Cargando becas desde datos estáticos (fallback).');
     } else {
-      console.info(`[BecaMax] ${result.meta?.total ?? BECAS.length} becas cargadas desde Supabase.`);
+      console.info(`[BecaMax] ${BECAS.length} becas cargadas desde Supabase.`);
     }
 
     actualizarStats();
@@ -110,6 +111,7 @@ async function cargarBecas() {
       });
     }
   } catch (error) {
+    if (carga !== ultimaCarga) return;
     console.warn('[BecaMax] No se pudo conectar con el backend, usando datos locales:', error.message);
     // Fallback: usar el array estático incluido en la página si el backend no responde
     if (typeof BECAS_ESTATICAS !== 'undefined') {

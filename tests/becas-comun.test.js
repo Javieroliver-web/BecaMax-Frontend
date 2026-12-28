@@ -159,3 +159,57 @@ test('la cifra de financiación solo cuenta las abiertas, y se esconde si ningun
   assert.strictEqual(c.el('statFinanciacion').parentElement.hidden, false);
   assert.match(c.el('statFinanciacion').textContent, /^6\.?000 €$/);
 });
+
+// Una API falsa: `paginas` son las becas de cada página; un Error en una página la hace fallar.
+const apiPorPaginas = (paginas, pedidas = []) => async (u) => {
+  pedidas.push(u);
+  const n = Number(new URL(u, 'https://x.es').searchParams.get('page') || 1);
+  if (paginas[n - 1] instanceof Error) throw paginas[n - 1];
+  return { ok: true, json: async () => ({ data: paginas[n - 1], meta: { fuente: 'supabase', pages: paginas.length } }) };
+};
+
+test('con más de 100 becas se piden todas las páginas, en la portada y en el panel', async () => {
+  const paginas = [[beca(1, '2027-01-01'), beca(2, '2027-01-02')], [beca(3, '2027-01-03')], [beca(4, '2027-01-04')]];
+  const portada = cargar([COMUN, 'js/app.js'], { extra: { fetch: apiPorPaginas(paginas) } });
+  await portada.cargarBecas();
+  assert.strictEqual(portada.el('statTotal').textContent, 4);
+  const panel = cargar([COMUN, 'js/dashboard.js'], { extra: { fetch: apiPorPaginas(paginas) } });
+  await panel.cargarBecasDesdeAPI();
+  assert.strictEqual(panel.contarCoincidencias({}), 4);
+});
+
+test('si falla una página que no es la primera, se enseñan las demás; y con una sola página no se pide otra', async () => {
+  const c = cargar([COMUN, 'js/app.js'], { extra: { fetch: apiPorPaginas([[beca(1, '2027-01-01')], new Error('corte'), [beca(3, '2027-01-03')]]) } });
+  await c.cargarBecas();
+  assert.strictEqual(c.el('statTotal').textContent, 2);
+  assert.strictEqual(c.el('avisoReserva').hidden, true);
+  const pedidas = [];
+  await cargar([COMUN, 'js/app.js'], { extra: { fetch: apiPorPaginas([[beca(1, '2027-01-01')]], pedidas) } }).cargarBecas();
+  assert.strictEqual(pedidas.length, 1);
+});
+
+test('portada: una respuesta que llega tarde no pisa a la del último filtro', async () => {
+  const c = cargar([COMUN, 'js/app.js'], { extra: { fetch: async (u) => {
+    const lenta = !u.includes('tipo=fp');
+    await new Promise((ok) => setTimeout(ok, lenta ? 40 : 5));
+    return { ok: true, json: async () => ({ data: lenta ? [beca(1, '2027-01-01'), beca(2, '2027-01-01')] : [beca(3, '2027-01-01')], meta: { pages: 1 } }) };
+  } } });
+  const primera = c.cargarBecas();
+  c.filtros().tipo = 'fp';
+  await Promise.all([primera, c.cargarBecas()]);
+  assert.strictEqual(c.el('statTotal').textContent, 1);
+});
+
+test('ficha: «no existe» solo si la API lo dice; con la base caída, la de reserva avisando o «prueba luego»', async () => {
+  const reserva = [beca(5, '2027-01-01')];
+  const con = (fetch) => cargar([COMUN], { extra: { fetch } });
+  const responde = (status, cuerpo = {}) => con(async () => ({ ok: status === 200, status, json: async () => cuerpo }));
+  const plano = async (c, id) => JSON.parse(JSON.stringify(await c.buscarBeca('/api', id, reserva)));
+  const buena = beca(5, '2027-02-02');
+  assert.deepStrictEqual(await plano(responde(200, { status: 'success', data: buena, meta: { fuente: 'supabase' } }), '5'), { beca: buena, esReserva: false });
+  assert.deepStrictEqual(await plano(responde(200, { status: 'success', data: buena, meta: { fuente: 'estatico' } }), '5'), { beca: buena, esReserva: true });
+  assert.deepStrictEqual(await plano(responde(404), '5'), { error: 'no-existe' }, 'no se inventa con la de reserva');
+  assert.deepStrictEqual(await plano(responde(503), '99'), { error: 'caida' });
+  assert.deepStrictEqual(await plano(responde(500), '5'), { beca: reserva[0], esReserva: true });
+  assert.deepStrictEqual(await plano(con(async () => { throw new Error('sin red'); }), '99'), { error: 'caida' });
+});

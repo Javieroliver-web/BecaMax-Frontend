@@ -128,15 +128,11 @@ async function cargarBecasPerfil() {
 
 // ---- Carga de becas desde la API (con fallback estático) ---
 async function cargarBecasDesdeAPI() {
-  const pedir = async (filtro) => {
-    const res = await fetch(`${CONFIG.API_URL}/becas?limit=100${filtro}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()).data || [];
-  };
+  const pedir = async (filtro) => (await pedirTodasLasBecas(CONFIG.API_URL, filtro)).becas;
   try {
-    // Aparte las abiertas, para que las cerradas no las dejen fuera de las 100.
+    // Aparte las abiertas: si falla una página de «todas», no se pierden.
     // Las cerradas hacen falta por si alguna es favorita.
-    const [abiertas, todas] = await Promise.all([pedir('&plazo=abiertas'), pedir('')]);
+    const [abiertas, todas] = await Promise.all([pedir({ plazo: 'abiertas' }), pedir({})]);
     BECAS = [...new Map([...todas, ...abiertas].map(b => [String(b.id), b])).values()];
   } catch {
     if (typeof BECAS_ESTATICAS !== 'undefined') BECAS = BECAS_ESTATICAS;

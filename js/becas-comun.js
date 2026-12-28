@@ -81,6 +81,45 @@ function filtrarAbiertas(becas, filtros) {
   return filtrarBecas(becas, filtros).filter(b => diasRestantes(b.deadline) >= 0);
 }
 
+// Todas las becas que cumplen `params`: la API da 100 como mucho por página. Si
+// falla una que no es la primera, se enseñan las demás. { becas, fuente }
+const MAX_PAGINAS = 20;
+async function pedirTodasLasBecas(apiUrl, params) {
+  const pedir = async (pagina) => {
+    const p = new URLSearchParams(params);
+    p.set('limit', '100');
+    if (pagina > 1) p.set('page', pagina);
+    const res = await fetch(`${apiUrl}/becas?${p.toString()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+  const primera = await pedir(1);
+  const paginas = Math.min(Number(primera.meta?.pages) || 1, MAX_PAGINAS);
+  const resto = await Promise.allSettled(Array.from({ length: paginas - 1 }, (_, i) => pedir(i + 2)));
+  const listas = [primera, ...resto.filter(r => r.status === 'fulfilled').map(r => r.value)];
+  // Por id: si entra una beca nueva entre página y página, una podría salir dos veces.
+  const becas = [...new Map(listas.flatMap(l => l.data || []).map(b => [String(b.id), b])).values()];
+  return { becas, fuente: primera.meta?.fuente };
+}
+
+// Una beca para la ficha: { beca, esReserva } o { error: 'no-existe' | 'caida' }.
+// Solo «no existe» si la API lo dice (404). Si no contesta, vale la de la lista
+// de reserva, avisando; y si tampoco está ahí, ahora mismo no se sabe.
+async function buscarBeca(apiUrl, id, reserva = []) {
+  try {
+    const res = await fetch(`${apiUrl}/becas/${encodeURIComponent(id)}`);
+    if (res.status === 404) return { error: 'no-existe' };
+    if (res.ok) {
+      const json = await res.json();
+      if (json.data) return { beca: json.data, esReserva: json.meta?.fuente === 'estatico' };
+    }
+  } catch (e) {
+    console.warn('[BecaMax] La API no responde para la ficha:', e.message);
+  }
+  const beca = reserva.find(b => String(b.id) === String(id));
+  return beca ? { beca, esReserva: true } : { error: 'caida' };
+}
+
 // Las abiertas siempre delante. Entre las cerradas, primero la que cerró hace menos.
 function ordenarBecas(becas, orden = 'deadline') {
   const dias = new Map(becas.map(b => [b, diasRestantes(b.deadline)]));

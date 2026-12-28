@@ -40,3 +40,16 @@ test('los archivos de letra que pide la hoja de estilos existen', () => {
   assert.ok(pedidos.length >= 2);
   for (const p of pedidos) assert.strictEqual(fs.readFileSync(path.join(RAIZ, 'css', p)).toString('latin1', 0, 4), 'wOF2', p);
 });
+
+// Con la letra llegando tarde, el título pasaba de dos líneas a una y la portada saltaba (CLS 0,29 en móvil).
+test('la letra no mueve la página: se pide pronto, se guarda y, si llega tarde, no se cambia', () => {
+  const caras = leer('css/styles.css').match(/@font-face\{[^}]*\}/g);
+  for (const c of caras) assert.match(c, /font-display:optional/);
+  for (const f of htmls()) {
+    const html = leer(f);
+    if (!html.includes('css/styles.css')) continue;
+    assert.match(html, /<link rel="preload" href="\/css\/fuentes\/inter-latin\.woff2" as="font" type="font\/woff2" crossorigin>/, f);
+  }
+  const regla = JSON.parse(leer('vercel.json')).headers.find((h) => h.source === '/css/fuentes/(.*)');
+  assert.match(regla.headers[0].value, /max-age=31536000/);
+});
